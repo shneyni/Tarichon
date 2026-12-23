@@ -1,0 +1,38 @@
+name: Build Tarichon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  # Tarichon-Setup-<version>.exe + Tarichon-Portable.zip, using the repository's own build script
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build installer and portable zip
+        shell: cmd
+        run: installer\build-installer.bat /nopause
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Tarichon
+          path: |
+            installer/Output/Tarichon-Setup-*.exe
+            installer/Output/Tarichon-Portable.zip
+          if-no-files-found: error
+
+  # Separate job: a failing test does not block the installer
+  tests:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests\HebrewTaskbarWidget.Tests
