@@ -284,7 +284,6 @@ namespace HebrewTaskbarWidget
                 AdvancedNotificationRules = source.AdvancedNotificationRules.Select(CloneAdvancedRule).ToList(),
                 ZmanimPopupCalendarMode = source.ZmanimPopupCalendarMode,
                 ZmanimPopupZmanimExpanded = source.ZmanimPopupZmanimExpanded,
-                ZmanimPopupCalendarExpanded = source.ZmanimPopupCalendarExpanded,
                 OverlayEnabled = source.OverlayEnabled,
                 OverlayShowTime = source.OverlayShowTime,
                 OverlayShowGregorianDate = source.OverlayShowGregorianDate,
@@ -2371,7 +2370,6 @@ namespace HebrewTaskbarWidget
                 // נקבעים בכפתורי לוח הזמנים, ולכן נלקחים מהערך העדכני
                 ZmanimPopupCalendarMode = current.ZmanimPopupCalendarMode,
                 ZmanimPopupZmanimExpanded = current.ZmanimPopupZmanimExpanded,
-                ZmanimPopupCalendarExpanded = current.ZmanimPopupCalendarExpanded,
 
                 // --- שולחן העבודה ---
                 OverlayEnabled = OverlayEnabledCheckBox.IsOn,

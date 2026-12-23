@@ -74,6 +74,9 @@ namespace HebrewTaskbarWidget
         private static readonly TimeSpan CloseDuration = TimeSpan.FromMilliseconds(167);
         private static readonly TimeSpan ExpandDuration = TimeSpan.FromMilliseconds(250);
 
+        // סגירה שנדחתה כי הסמן על הוידג'ט: כמה זמן מחכים שהלחיצה תגיע ל-ToggleZmanimPopup
+        private static readonly TimeSpan WidgetPressGrace = TimeSpan.FromMilliseconds(300);
+
         // גובה שורת זמן ברשימה (ZmanRowContainerStyle)
         private const double ZmanRowHeight = 32.0;
 
@@ -101,6 +104,10 @@ namespace HebrewTaskbarWidget
         private bool _closing;
         private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _slideTimer;
         private bool? _expanded;
+        private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _widgetPressTimer;
+
+        // לוח השנה העליון נפתח רק בלחיצה על החץ, ולא נשמר: כל פתיחה של הלוח מתחילה כשהוא סגור
+        private bool _calendarExpanded;
 
         // null עד ההחלה הראשונה של ApplySectionOrder
         private bool? _calendarOnTop;
@@ -124,6 +131,10 @@ namespace HebrewTaskbarWidget
             _slideTimer = DispatcherQueue.CreateTimer();
             _slideTimer.IsRepeating = false;
             _slideTimer.Tick += (_, _) => OnSlideEnded();
+            _widgetPressTimer = DispatcherQueue.CreateTimer();
+            _widgetPressTimer.IsRepeating = false;
+            _widgetPressTimer.Interval = WidgetPressGrace;
+            _widgetPressTimer.Tick += (_, _) => CloseOnce();
 
             WindowHelper.SetAppIcon(this);
             WindowHelper.ResizeClientDip(this, PopupWidth, DefaultHeight);
@@ -155,6 +166,7 @@ namespace HebrewTaskbarWidget
                 _clickWatcher?.Dispose();
                 _clickWatcher = null;
                 _slideTimer.Stop();
+                _widgetPressTimer.Stop();
             };
         }
 
@@ -171,7 +183,7 @@ namespace HebrewTaskbarWidget
             {
                 IntPtr myHandle = WindowHelper.GetHwnd(this);
                 _clickWatcher = new GlobalClickWatcher(
-                    onClickOutside: () => DispatcherQueue.TryEnqueue(CloseOnce),
+                    onClickOutside: () => DispatcherQueue.TryEnqueue(CloseFromOutside),
                     getProtectedRootHandles: () => _additionalProtectedHandle != IntPtr.Zero
                         ? new[] { myHandle, _additionalProtectedHandle }
                         : new[] { myHandle });
@@ -192,6 +204,12 @@ namespace HebrewTaskbarWidget
             }
 
             _closing = false;
+            if (_calendarOnTop == true)
+            {
+                _calendarExpanded = false;
+                ApplyExpanded(false);
+            }
+
             Show();
             Slide(opening: true, fromCurrent: true);
         }
@@ -207,6 +225,34 @@ namespace HebrewTaskbarWidget
             _closing = true;
             Slide(opening: false, fromCurrent: true);
         }
+
+        /// <summary>
+        /// סגירה בגלל איבוד פוקוס או לחיצה בחוץ. כשהסמן על הוידג'ט לא סוגרים מיד: הפוקוס עלול ללכת
+        /// עוד לפני שהלחיצה מגיעה לוידג'ט, ואז הוא היה פותח את הלוח מחדש. ToggleZmanimPopup סוגר;
+        /// ואם לא הגיעה לחיצה (למשל Alt+Tab כשהסמן שם) הלוח נסגר אחרי רגע.
+        /// </summary>
+        private void CloseFromOutside()
+        {
+            if (_closed || _closing)
+            {
+                return;
+            }
+
+            if (IsCursorOverWidget())
+            {
+                _widgetPressTimer.Start();
+                return;
+            }
+
+            CloseOnce();
+        }
+
+        private bool IsCursorOverWidget() =>
+            _additionalProtectedHandle != IntPtr.Zero
+            && NativeMethods.GetCursorPos(out NativeMethods.POINT cursor)
+            && NativeMethods.GetWindowRect(_additionalProtectedHandle, out RECT widget)
+            && cursor.X >= widget.Left && cursor.X < widget.Right
+            && cursor.Y >= widget.Top && cursor.Y < widget.Bottom;
 
         /// <summary>החלקה מאחורי שורת המשימות ואליה, כמו לוח השנה של Windows, בעקומות התנועה של Fluent.</summary>
         private void Slide(bool opening, bool fromCurrent)
@@ -344,7 +390,7 @@ namespace HebrewTaskbarWidget
         internal void ApplySectionOrder(bool calendarOnTop)
         {
             AppSettings settings = SettingsService.Current;
-            bool expanded = calendarOnTop ? settings.ZmanimPopupCalendarExpanded : settings.ZmanimPopupZmanimExpanded;
+            bool expanded = calendarOnTop ? _calendarExpanded : settings.ZmanimPopupZmanimExpanded;
             if (_calendarOnTop == calendarOnTop)
             {
                 ApplyExpanded(expanded);
@@ -508,16 +554,14 @@ namespace HebrewTaskbarWidget
         {
             bool expanded = _expanded != true;
             ApplyExpanded(expanded, animate: true);
-            AppSettings settings = SettingsService.Current;
             if (_calendarOnTop == true)
             {
-                settings.ZmanimPopupCalendarExpanded = expanded;
-            }
-            else
-            {
-                settings.ZmanimPopupZmanimExpanded = expanded;
+                _calendarExpanded = expanded;
+                return;
             }
 
+            AppSettings settings = SettingsService.Current;
+            settings.ZmanimPopupZmanimExpanded = expanded;
             SettingsService.Save(settings);
         }
 
@@ -752,7 +796,11 @@ namespace HebrewTaskbarWidget
             // התנהגות פופ-אפ רגילה: נסגר כשלוחצים במקום אחר
             if (args.WindowActivationState == WindowActivationState.Deactivated)
             {
-                CloseOnce();
+                CloseFromOutside();
+            }
+            else
+            {
+                _widgetPressTimer.Stop();
             }
         }
 

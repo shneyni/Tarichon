@@ -32,6 +32,8 @@ namespace HebrewTaskbarWidget.SelfTests
             Add("Popup: בחירת חודש ושנה בלי שהחלון זז", PopupYearViewJumpsToAnyYear);
             Add("Popup: לוח השנה מעל זמני היום לפי ההגדרה", PopupSectionOrderFollowsSetting);
             Add("Popup: כיווץ זמני היום נשמר והחלון לא זז", PopupExpandCollapsePersists);
+            Add("Popup: לוח השנה העליון סגור בכל פתיחה מחדש", PopupTopCalendarIsNotRemembered);
+            Add("Popup: מעבר לתאריך עברי לפי יום, חודש ושנה", PopupHebrewDateSelection);
             Add("Popup: בחירת תצוגה בלוח נשמרת", PopupModeRadiosPersist);
             Add("Popup: האזור השקוף מעל המשטח לא תופס לחיצות", PopupTransparentAreaIsClickThrough);
         }
@@ -249,13 +251,11 @@ namespace HebrewTaskbarWidget.SelfTests
             Check(await WaitUntilAsync(() => popup.CalendarSection.Visibility == Visibility.Visible && double.IsNaN(popup.CalendarSection.Height)),
                 "החץ לא פתח את לוח השנה");
             await WaitIdleAsync(300);
-            Check(SettingsService.Current.ZmanimPopupCalendarExpanded, "פתיחת לוח השנה לא נשמרה");
             CheckEqual(Visibility.Visible, popup.ZmanimSection.Visibility, "זמני היום נעלמו כשלוח השנה נפתח");
             Check(BoundsIn(popup.HebrewDatePicker, popup.Root).Bottom <= BoundsIn(popup.ZmanimHost, popup.Root).Top + 1, "לוח השנה לא מעל הזמנים");
 
             Click(popup.ExpandButton);
             Check(await WaitUntilAsync(() => popup.CalendarSection.Visibility == Visibility.Collapsed), "החץ לא סגר את לוח השנה");
-            Check(!SettingsService.Current.ZmanimPopupCalendarExpanded, "סגירת לוח השנה לא נשמרה");
 
             // חזרה לסדר הרגיל: לוח השנה גלוי שוב, והחץ שוב של זמני היום
             settings = SettingsService.Current;
@@ -296,6 +296,43 @@ namespace HebrewTaskbarWidget.SelfTests
             Check(again.Surface.ActualHeight > collapsedHeight + 60 && again.ZmanimSection.Opacity == 1 && double.IsNaN(again.ZmanimSection.Height),
                 $"ההרחבה לא הושלמה: {collapsedHeight} {again.Surface.ActualHeight} {again.ZmanimSection.Opacity} {again.ZmanimSection.Height}");
             Check(SettingsService.Current.ZmanimPopupZmanimExpanded, "ההרחבה לא נשמרה");
+        }
+
+        private static async Task PopupTopCalendarIsNotRemembered()
+        {
+            SettingsService.Save(new AppSettings { ZmanimPopupCalendarOnTop = true });
+            ZmanimPopup popup = await ShowPopupAsync(aboveWidget: true);
+            Click(popup.ExpandButton);
+            Check(await WaitUntilAsync(() => popup.CalendarSection.Visibility == Visibility.Visible && double.IsNaN(popup.CalendarSection.Height)),
+                "החץ לא פתח את לוח השנה");
+            popup.Close();
+
+            ZmanimPopup again = await ShowPopupAsync(aboveWidget: true);
+            CheckEqual(Visibility.Collapsed, again.CalendarSection.Visibility, "לוח השנה נשאר פתוח בפתיחה הבאה");
+        }
+
+        private static async Task PopupHebrewDateSelection()
+        {
+            ZmanimPopup popup = await ShowPopupAsync(aboveWidget: true);
+            var initial = Placement(popup);
+            HebrewCalendarPicker picker = popup.HebrewDatePicker;
+            double calendarHeight = picker.ActualHeight;
+
+            Click(picker.HebrewDateButton);
+            await CheckStableAsync(popup, initial, "פתיחת בחירת תאריך עברי");
+            CheckEqual(Visibility.Visible, picker.HebrewDateView.Visibility, "הבחירה לא נפתחה");
+            Check(Math.Abs(picker.ActualHeight - calendarHeight) < 1, "גובה הלוח השתנה");
+
+            // כ"ה כסלו תשפ"ז
+            picker.HebrewYearList.SelectedIndex = 5787 - HebrewDatePick.MinYear;
+            picker.HebrewMonthList.SelectedIndex = 2;
+            picker.HebrewDayList.SelectedIndex = 24;
+            await WaitIdleAsync();
+            Click(picker.HebrewDateGoButton);
+            await CheckStableAsync(popup, initial, "מעבר לתאריך");
+
+            CheckEqual(Visibility.Visible, picker.DayView.Visibility, "לא חזר לרשת הימים");
+            CheckEqual(HebrewCalendarMath.ToGregorian(5787, HebrewMonth.Kislev, 25), picker.SelectedDate!.Value, "התאריך שנבחר");
         }
 
         private static async Task PopupModeRadiosPersist()

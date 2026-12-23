@@ -242,7 +242,7 @@ namespace HebrewTaskbarWidget.Models
         public WidgetPositionMode PositionMode { get; set; } = WidgetPositionMode.ChevronAttached;
         /// <summary>איך לוח הזמנים ממוקם אופקית ביחס לוידג'ט כשהוא נפתח (מיקום וזמנים, לשונית "כללי").</summary>
         public ZmanimPopupAlignment ZmanimPopupAlignment { get; set; } = ZmanimPopupAlignment.Auto;
-        /// <summary>בלוח הזמנים: לוח השנה מעל זמני היום, ונפתח בכפתור החץ (ZmanimPopupCalendarExpanded).
+        /// <summary>בלוח הזמנים: לוח השנה מעל זמני היום, ונפתח בכפתור החץ (בכל פתיחה מתחיל סגור).
         /// כבוי: זמני היום מעל לוח השנה, והחץ מכווץ אותם (ZmanimPopupZmanimExpanded).</summary>
         public bool ZmanimPopupCalendarOnTop { get; set; } = false;
 
@@ -450,9 +450,6 @@ namespace HebrewTaskbarWidget.Models
 
         /// <summary>האם רשימת זמני היום פתוחה בלוח הזמנים (כפתור ההרחבה בכותרת).</summary>
         public bool ZmanimPopupZmanimExpanded { get; set; } = true;
-
-        /// <summary>כשלוח השנה למעלה: האם הוא פתוח. סגור כברירת מחדל, כך שלחיצה על הוידג'ט מציגה את זמני היום.</summary>
-        public bool ZmanimPopupCalendarExpanded { get; set; } = false;
 
         // --- תצוגה חופשית מעל שולחן העבודה ---
         public bool OverlayEnabled { get; set; } = false;

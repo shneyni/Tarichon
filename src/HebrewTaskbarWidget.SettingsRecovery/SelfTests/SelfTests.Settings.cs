@@ -742,7 +742,6 @@ namespace HebrewTaskbarWidget.SelfTests
                 NotificationPlaySound = true,
                 NotificationSoundSource = NotificationSoundSourceMode.Fixed,
                 ZmanimPopupZmanimExpanded = false,
-                ZmanimPopupCalendarExpanded = true,
                 ZmanimPopupCalendarMode = CalendarDisplayMode.Gregorian,
                 OverlayEnabled = true,
                 OverlayShowTime = false,
