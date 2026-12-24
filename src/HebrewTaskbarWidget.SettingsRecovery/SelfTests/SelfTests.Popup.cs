@@ -448,7 +448,8 @@ namespace HebrewTaskbarWidget.SelfTests
             Check(DayButtons(picker).All(b => FindDescendants<TextBlock>(b).Count(t => t.Text.Length > 0) == 1), "בתצוגה לועזית יש כיתוב משני");
             await SnapshotAsync(picker, $"calendar-gregorian-{ThemeName(dark)}");
 
-            // עברי ולועזי: רשת לועזית ומתחת לכל יום היום העברי
+            // עברי ולועזי, לועזי "שולט": רשת לועזית ומתחת לכל יום היום העברי
+            picker.SetHebrewLeads(false);
             picker.SetMode(CalendarDisplayMode.Both);
             await WaitIdleAsync();
             CheckEqual("אוקטובר 2026", picker.GregorianTitleText.Text, "כותרת בתצוגה משולבת");
@@ -471,6 +472,15 @@ namespace HebrewTaskbarWidget.SelfTests
             Click(DayButtons(picker).First(b => Cell(b).Date == new DateTime(2026, 10, 20)));
             CheckEqual<DateTime?>(new DateTime(2026, 10, 20), picked, "היום שנבחר (אירוע)");
             CheckEqual<DateTime?>(new DateTime(2026, 10, 20), picker.SelectedDate, "SelectedDate");
+
+            // עברי "שולט": רשת עברית ומתחת לכל יום התאריך הלועזי
+            picker.SetHebrewLeads(true);
+            await WaitIdleAsync();
+            CheckEqual(CalendarSystem.Hebrew, picker.Mode, "הרשת לא עברית");
+            CheckEqual("חשון ה'תשפ\"ז", picker.HebrewTitleText.Text, "כותרת כשהעברי שולט");
+            Check(DayButtons(picker).All(b => FindDescendants<TextBlock>(b).Count(t => t.Text.Length > 0) == 2), "חסר התאריך הלועזי בתא");
+            await SnapshotAsync(picker, $"calendar-both-hebrew-{ThemeName(dark)}");
+            CheckTextContrast(picker, dark, "לוח משולב עברי", OutOfMonthDay);
         }
 
         private static async Task CalendarSetModeRaisesNothing()

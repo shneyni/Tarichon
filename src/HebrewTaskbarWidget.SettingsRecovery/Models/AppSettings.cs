@@ -448,6 +448,10 @@ namespace HebrewTaskbarWidget.Models
         /// <summary>תצוגת לוח השנה בלוח הזמנים: עברי ולועזי יחד, עברי בלבד או לועזי בלבד.</summary>
         public CalendarDisplayMode ZmanimPopupCalendarMode { get; set; } = CalendarDisplayMode.Both;
 
+        /// <summary>ב"עברי ולועזי": החודשים בלוח השנה לפי הלוח העברי והלועזי בקטן.
+        /// כבוי: לפי הלוח הלועזי והעברי בקטן (עמוד "לוח עברי ומועדים").</summary>
+        public bool ZmanimPopupHebrewCalendarLeads { get; set; } = true;
+
         /// <summary>האם רשימת זמני היום פתוחה בלוח הזמנים (כפתור ההרחבה בכותרת).</summary>
         public bool ZmanimPopupZmanimExpanded { get; set; } = true;
 

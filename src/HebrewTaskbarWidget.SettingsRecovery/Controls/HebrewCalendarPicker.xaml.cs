@@ -39,8 +39,14 @@ namespace HebrewTaskbarWidget.Controls
 
         public CalendarDisplayMode DisplayMode { get; private set; } = CalendarDisplayMode.Both;
 
-        /// <summary>הלוח שלפיו בנויה הרשת: עברי רק בתצוגת "עברי", אחרת לועזי.</summary>
-        public CalendarSystem Mode => DisplayMode == CalendarDisplayMode.Hebrew ? CalendarSystem.Hebrew : CalendarSystem.Gregorian;
+        /// <summary>ב"עברי ולועזי": האם הרשת לפי החודשים העבריים (והלועזי בקטן).</summary>
+        public bool HebrewLeads { get; private set; } = true;
+
+        /// <summary>הלוח שלפיו בנויה הרשת: עברי בתצוגת "עברי", וב"עברי ולועזי" כשהעברי שולט.</summary>
+        public CalendarSystem Mode =>
+            DisplayMode == CalendarDisplayMode.Hebrew || (DisplayMode == CalendarDisplayMode.Both && HebrewLeads)
+                ? CalendarSystem.Hebrew
+                : CalendarSystem.Gregorian;
 
         /// <summary>מופעל כשבוחרים יום ברשת (לא בניווט בין חודשים).</summary>
         public event EventHandler<DateTime>? DateSelected;
@@ -65,6 +71,16 @@ namespace HebrewTaskbarWidget.Controls
             DisplayMode = mode;
             (_displayedYear, _displayedMonth) = CalendarMonthBuilder.MonthContaining(Mode, SelectedDate ?? AppTimeService.Today());
             Rebuild();
+        }
+
+        /// <summary>מחליף את הלוח ה"שולט" ב"עברי ולועזי" ונשאר על החודש של היום הנבחר.</summary>
+        public void SetHebrewLeads(bool hebrewLeads)
+        {
+            if (HebrewLeads != hebrewLeads)
+            {
+                HebrewLeads = hebrewLeads;
+                SetMode(DisplayMode);
+            }
         }
 
         private void PrevMonthButton_Click(object sender, RoutedEventArgs e) => StepMonth(-1);

@@ -218,6 +218,7 @@ namespace HebrewTaskbarWidget
                 CustomTextColorHex = source.CustomTextColorHex,
                 ZmanimPopupAlignment = source.ZmanimPopupAlignment,
                 ZmanimPopupCalendarOnTop = source.ZmanimPopupCalendarOnTop,
+                ZmanimPopupHebrewCalendarLeads = source.ZmanimPopupHebrewCalendarLeads,
                 StartWithWindows = source.StartWithWindows,
                 CheckForUpdates = source.CheckForUpdates,
                 HideWindowsClock = source.HideWindowsClock,
@@ -983,6 +984,7 @@ namespace HebrewTaskbarWidget
             HebrewDayChangeTzeitRadio.IsChecked = s.HebrewDayChangeMode == HebrewDayChangeMode.AtTzeitHakochavim;
 
             // --- לוח עברי ומועדים ---
+            BothModeLeadComboBox.SelectedIndex = s.ZmanimPopupHebrewCalendarLeads ? 0 : 1;
             HolidaySettings holidays = s.Holidays ?? new HolidaySettings();
             HolidayRegionComboBox.SelectedIndex = (int)holidays.Region;
             PurimModeComboBox.SelectedIndex = (int)holidays.Purim;
@@ -2277,6 +2279,7 @@ namespace HebrewTaskbarWidget
 
                 ZmanimPopupAlignment = (ZmanimPopupAlignment)Math.Max(0, ZmanimPopupAlignmentComboBox.SelectedIndex),
                 ZmanimPopupCalendarOnTop = ZmanimPopupOrderComboBox.SelectedIndex == 1,
+                ZmanimPopupHebrewCalendarLeads = BothModeLeadComboBox.SelectedIndex != 1,
                 StartWithWindows = StartWithWindowsCheckBox.IsOn,
                 CheckForUpdates = CheckForUpdatesCheckBox.IsOn,
                 HideWindowsClock = HideWindowsClockCheckBox.IsOn,

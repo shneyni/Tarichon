@@ -221,6 +221,12 @@ namespace HebrewTaskbarWidget.SelfTests
                 await ApplyAsync(window);
                 Check(SettingsService.Current.ZmanimPopupCalendarOnTop, "הבחירה לא נשמרה");
                 Check(await WaitUntilAsync(() => Grid.GetRow(popup.CalendarHost) == 0), "לוח השנה לא עלה בלוח הפתוח");
+
+                CheckEqual(CalendarSystem.Hebrew, popup.HebrewDatePicker.Mode, "העברי שולט כברירת מחדל");
+                window.BothModeLeadComboBox.SelectedIndex = 1;
+                await ApplyAsync(window);
+                Check(!SettingsService.Current.ZmanimPopupHebrewCalendarLeads, "הלוח השולט לא נשמר");
+                Check(await WaitUntilAsync(() => popup.HebrewDatePicker.Mode == CalendarSystem.Gregorian), "הלוח הפתוח לא עבר ללועזי");
                 popup.Close();
             });
         }
@@ -696,6 +702,7 @@ namespace HebrewTaskbarWidget.SelfTests
                 LockOverlayPosition = true,
                 ZmanimPopupAlignment = ZmanimPopupAlignment.LeftEdge,
                 ZmanimPopupCalendarOnTop = true,
+                ZmanimPopupHebrewCalendarLeads = false,
                 UseCustomFont = true,
                 FontFamilyName = "Arial",
                 FontSize = 14.5,

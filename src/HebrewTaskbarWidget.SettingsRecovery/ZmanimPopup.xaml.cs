@@ -424,6 +424,8 @@ namespace HebrewTaskbarWidget
         /// <summary>מציג את מצב התצוגה בכפתורים ובלוח, בלי לשמור.</summary>
         private void ApplyCalendarMode(CalendarDisplayMode mode)
         {
+            HebrewDatePicker.SetHebrewLeads(SettingsService.Current.ZmanimPopupHebrewCalendarLeads);
+
             // הלוח קודם, כדי ש-CalendarModeRadio_Checked יזהה שאין שינוי ולא ישמור
             if (HebrewDatePicker.DisplayMode != mode)
             {
