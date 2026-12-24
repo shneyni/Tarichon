@@ -220,7 +220,7 @@ namespace HebrewTaskbarWidget.SelfTests
                 window.ZmanimPopupOrderComboBox.SelectedIndex = 1;
                 await ApplyAsync(window);
                 Check(SettingsService.Current.ZmanimPopupCalendarOnTop, "הבחירה לא נשמרה");
-                Check(await WaitUntilAsync(() => Grid.GetRow(popup.CalendarHost) == 1), "לוח השנה לא עלה בלוח הפתוח");
+                Check(await WaitUntilAsync(() => Grid.GetRow(popup.CalendarHost) == 0), "לוח השנה לא עלה בלוח הפתוח");
                 popup.Close();
             });
         }

@@ -92,32 +92,19 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- כותרת: התאריך הנבחר, וכפתור שמרחיב/מכווץ את זמני היום -->
-                    <Border Grid.Row="0" Background="{ThemeResource FooterBackgroundBrush}" CornerRadius="7,7,0,0"
-                            BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="16,8,12,8">
+                    <!-- קוביית התאריך: התאריך הנבחר, שורת המידע ומועד, וכפתור שמרחיב/מכווץ.
+                         כשלוח השנה למעלה היא יושבת מתחתיו, צמוד לזמנים, ולכן לא זזה כשהוא נפתח -->
+                    <Border x:Name="HeaderHost" x:FieldModifier="internal" Grid.Row="0" Background="{ThemeResource FooterBackgroundBrush}"
+                            CornerRadius="7,7,0,0" BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="16,8,12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="HeaderDateText" x:FieldModifier="internal" Grid.Column="0" Style="{StaticResource BodyTextBlockStyle}"
-                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{ThemeResource PrimaryForegroundBrush}" />
-                            <Button x:Name="ExpandButton" x:FieldModifier="internal" Grid.Column="1" Style="{StaticResource HeaderChevronButtonStyle}"
-                                    Click="ExpandButton_Click" />
-                        </Grid>
-                    </Border>
-
-                    <!-- זמני היום הנבחר; נגללים כשאין מספיק גובה. הסדר מול לוח השנה: ApplySectionOrder -->
-                    <Grid x:Name="ZmanimHost" x:FieldModifier="internal" Grid.Row="1">
-                        <Grid x:Name="ZmanimSection" x:FieldModifier="internal"
-                              BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="12,10,12,12">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-
-                            <!-- שורת מידע אחת (התאריך בלוח שאינו בכותרת, והפרשה או היום) ותווית מועד -->
-                            <StackPanel Grid.Row="0" Margin="4,0,4,6">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock x:Name="HeaderDateText" x:FieldModifier="internal" Style="{StaticResource BodyTextBlockStyle}"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource PrimaryForegroundBrush}" />
+                                <!-- התאריך בלוח שאינו בשורה הראשונה, והפרשה -->
                                 <TextBlock x:Name="DayInfoText" x:FieldModifier="internal" Style="{StaticResource CaptionTextBlockStyle}"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource SecondaryForegroundBrush}" />
                                 <Border x:Name="HolidayChip" x:FieldModifier="internal" Background="{ThemeResource InfoBarBrush}" CornerRadius="11"
@@ -126,8 +113,16 @@
                                                FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{ThemeResource AccentForegroundBrush}" />
                                 </Border>
                             </StackPanel>
+                            <Button x:Name="ExpandButton" x:FieldModifier="internal" Grid.Column="1" VerticalAlignment="Center"
+                                    Style="{StaticResource HeaderChevronButtonStyle}" Click="ExpandButton_Click" />
+                        </Grid>
+                    </Border>
 
-                            <ListView Grid.Row="1" x:Name="ZmanimList" x:FieldModifier="internal" SelectionMode="None" IsItemClickEnabled="False"
+                    <!-- זמני היום הנבחר; נגללים כשאין מספיק גובה. הסדר מול לוח השנה: ApplySectionOrder -->
+                    <Grid x:Name="ZmanimHost" x:FieldModifier="internal" Grid.Row="1">
+                        <Grid x:Name="ZmanimSection" x:FieldModifier="internal"
+                              BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="12,10,12,12">
+                            <ListView x:Name="ZmanimList" x:FieldModifier="internal" SelectionMode="None" IsItemClickEnabled="False"
                                       ItemTemplateSelector="{StaticResource ZmanRowSelector}"
                                       ItemContainerStyle="{StaticResource ZmanRowContainerStyle}"
                                       ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"

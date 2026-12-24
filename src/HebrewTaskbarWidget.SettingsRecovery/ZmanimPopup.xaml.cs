@@ -405,8 +405,10 @@ namespace HebrewTaskbarWidget
 
             _calendarOnTop = calendarOnTop;
             _expanded = null;
+            // לוח שנה, קוביית התאריך, זמנים; או קוביית התאריך, זמנים, לוח שנה
+            Grid.SetRow(HeaderHost, calendarOnTop ? 1 : 0);
             Grid.SetRow(ZmanimHost, calendarOnTop ? 2 : 1);
-            Grid.SetRow(CalendarHost, calendarOnTop ? 1 : 2);
+            Grid.SetRow(CalendarHost, calendarOnTop ? 0 : 2);
             UpperSectionRow.Height = calendarOnTop ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
             LowerSectionRow.Height = calendarOnTop ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
             ZmanimSection.BorderThickness = calendarOnTop ? new Thickness(0) : new Thickness(0, 0, 0, 1);
@@ -473,7 +475,9 @@ namespace HebrewTaskbarWidget
 
             string what = _calendarOnTop == true ? "לוח השנה" : "זמני היום";
             string tip = expanded ? $"הסתרת {what}" : $"הצגת {what}";
-            ExpandButton.Content = expanded ? "\uE70E" : "\uE70D";
+            // לוח השנה העליון נפתח כלפי מעלה, ולכן החץ הפוך
+            bool pointUp = _calendarOnTop == true ? !expanded : expanded;
+            ExpandButton.Content = pointUp ? "\uE70E" : "\uE70D";
             ToolTipService.SetToolTip(ExpandButton, tip);
             AutomationProperties.SetName(ExpandButton, tip);
         }
@@ -491,6 +495,7 @@ namespace HebrewTaskbarWidget
             _expandStoryboard = null;
             ResetSectionLayout();
             section.Visibility = Visibility.Visible;
+            UpdateHeaderCorners();
             Root.UpdateLayout();
             SnapZmanimListHeight();
             Root.UpdateLayout();
@@ -534,10 +539,18 @@ namespace HebrewTaskbarWidget
             Storyboard? storyboard = _expandStoryboard;
             _expandStoryboard = null;
             CollapsibleSection.Visibility = _expanded == true ? Visibility.Visible : Visibility.Collapsed;
+            UpdateHeaderCorners();
             ResetSectionLayout();
             storyboard?.Stop();
             SnapZmanimListHeight();
             UpdateClickRegion();
+        }
+
+        /// <summary>כשלוח השנה פתוח מעליה הקוביה באמצע החלונית, בלי פינות מעוגלות.</summary>
+        private void UpdateHeaderCorners()
+        {
+            bool underCalendar = _calendarOnTop == true && CalendarSection.Visibility == Visibility.Visible;
+            HeaderHost.CornerRadius = underCalendar ? new CornerRadius(0) : new CornerRadius(7, 7, 0, 0);
         }
 
         private void ResetSectionLayout()

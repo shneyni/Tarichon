@@ -61,6 +61,12 @@ namespace HebrewTaskbarWidget.SelfTests
         /// <summary>הסגירה באנימציה סוגרת בפועל, ולחיצה חוזרת באמצע פותחת בחזרה.</summary>
         private static async Task PopupSlidesOpenAndClosed()
         {
+            // כשהאנימציות כבויות ב-Windows (כמו בשרתי בנייה) אין החלקה לבדוק
+            if (!new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+            {
+                return;
+            }
+
             ZmanimPopup popup = await ShowPopupAsync(aboveWidget: true);
             var initial = Placement(popup);
             bool closed = false;
@@ -236,7 +242,7 @@ namespace HebrewTaskbarWidget.SelfTests
             AppSettings settings = SettingsService.Current;
             settings.ZmanimPopupCalendarOnTop = true;
             SettingsService.Save(settings);
-            Check(await WaitUntilAsync(() => Grid.GetRow(popup.CalendarHost) == 1), "לוח השנה לא עלה למעלה");
+            Check(await WaitUntilAsync(() => Grid.GetRow(popup.CalendarHost) == 0), "לוח השנה לא עלה למעלה");
             await WaitIdleAsync();
             CheckEqual(Visibility.Collapsed, popup.CalendarSection.Visibility, "לוח השנה פתוח בלי לחיצה על החץ");
             CheckEqual(Visibility.Visible, popup.ZmanimSection.Visibility, "זמני היום לא מוצגים");
@@ -246,7 +252,8 @@ namespace HebrewTaskbarWidget.SelfTests
                 "החץ לא פתח את לוח השנה");
             await WaitIdleAsync(300);
             CheckEqual(Visibility.Visible, popup.ZmanimSection.Visibility, "זמני היום נעלמו כשלוח השנה נפתח");
-            Check(BoundsIn(popup.HebrewDatePicker, popup.Root).Bottom <= BoundsIn(popup.ZmanimHost, popup.Root).Top + 1, "לוח השנה לא מעל הזמנים");
+            Check(BoundsIn(popup.HebrewDatePicker, popup.Root).Bottom <= BoundsIn(popup.HeaderHost, popup.Root).Top + 1, "לוח השנה לא מעל קוביית התאריך");
+            Check(BoundsIn(popup.HeaderHost, popup.Root).Bottom <= BoundsIn(popup.ZmanimHost, popup.Root).Top + 1, "קוביית התאריך לא מעל הזמנים");
 
             Click(popup.ExpandButton);
             Check(await WaitUntilAsync(() => popup.CalendarSection.Visibility == Visibility.Collapsed), "החץ לא סגר את לוח השנה");
@@ -268,7 +275,8 @@ namespace HebrewTaskbarWidget.SelfTests
             CheckEqual(Visibility.Visible, popup.ZmanimSection.Visibility, "זמני היום בפתיחה");
 
             Click(popup.ExpandButton);
-            Check(popup.ZmanimSection.Visibility == Visibility.Visible, "הכיווץ בלי אנימציה");
+            Check(popup.ZmanimSection.Visibility == Visibility.Visible || !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled,
+                "הכיווץ בלי אנימציה");
             await WaitUntilAsync(() => popup.ZmanimSection.Visibility == Visibility.Collapsed);
             await CheckStableAsync(popup, initial, "כיווץ זמני היום");
             CheckEqual(Visibility.Collapsed, popup.ZmanimSection.Visibility, "זמני היום אחרי כיווץ");
