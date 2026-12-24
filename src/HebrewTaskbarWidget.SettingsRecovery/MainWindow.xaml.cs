@@ -64,6 +64,10 @@ namespace HebrewTaskbarWidget
         private bool? _lastUseWidgetBorder;
         private string? _lastWidgetBorderColorHex;
         private double? _lastWidgetBorderThickness;
+        private Color? _taskbarColor;
+
+        // צבע שורת המשימות נדגם בעלייה, ושוב רק כש-Windows מדווח על שינוי מראה. null = אין צורך לדגום
+        private DateTime? _sampleColorAfterUtc = DateTime.MinValue;
         private bool? _lastShowGregorianClock;
         private WidgetAttachSide? _lastGregorianClockSide;
         private bool? _lastShowHolidayPanel;
@@ -190,6 +194,11 @@ namespace HebrewTaskbarWidget
             {
                 UpdateContent();
                 ResizeToContent();
+
+                // עם שניות הטיק מיושר לתחילת השנייה, כדי שהתצוגה לא תדלג
+                _contentTimer.Interval = SettingsService.Current.ShowSecondsInTime
+                    ? TimeSpan.FromMilliseconds(1000 - AppTimeService.Now().Millisecond + 15)
+                    : ContentPollInterval;
             };
 
             _clockVisibilityTimer = new DispatcherTimer { Interval = ClockVisibilityReassertInterval };
@@ -285,6 +294,7 @@ namespace HebrewTaskbarWidget
             AppSettings settings = SettingsService.Current;
             bool replace = settings.HideWindowsClock && settings.ShowWidget &&
                 _lastStableLeft.HasValue && !TaskbarClockLocator.IsTaskbarVertical();
+            AlignGregorianClock(replace);
 
             if (WindowsClockVisibilityService.GetMode() != WindowsClockMode.Native)
             {
@@ -307,6 +317,25 @@ namespace HebrewTaskbarWidget
             }
 
             ApplyBackground();
+        }
+
+        /// <summary>
+        /// כשמחליפים את השעון, השעה והתאריך מיושרים לקצה המסך כמו בשעון של Windows:
+        /// לשמאל כששורת המשימות מימין לשמאל, ולימין אחרת.
+        /// </summary>
+        private void AlignGregorianClock(bool replace)
+        {
+            HorizontalAlignment alignment = HorizontalAlignment.Center;
+            if (replace && TaskbarClockLocator.TryGetTaskbarRect(out RECT taskbar))
+            {
+                bool onScreenLeft = AppWindow.Position.X + (AppWindow.Size.Width / 2) < taskbar.Left + (taskbar.Width / 2);
+
+                // הפריסה מימין לשמאל: Right הוא צד שמאל של המסך
+                alignment = onScreenLeft ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            }
+
+            GregorianTimeText.HorizontalAlignment = alignment;
+            GregorianDateText.HorizontalAlignment = alignment;
         }
 
         /// <summary>מי שהדליק את השעון בהגדרות Windows רוצה אותו: ההחלפה נכבית במקום להסתיר שוב.</summary>
@@ -372,13 +401,35 @@ namespace HebrewTaskbarWidget
             }
         }
 
+        /// <summary>ערכת נושא, צבע מבטא, שקיפות או טפט.</summary>
+        private static bool ChangesTaskbarColor(uint msg, IntPtr wParam, IntPtr lParam)
+        {
+            const uint WmSettingChange = 0x001A;
+            const uint WmDwmColorizationColorChanged = 0x0320;
+            const int SpiSetDeskWallpaper = 0x0014;
+
+            return msg == WmDwmColorizationColorChanged
+                || (msg == WmSettingChange
+                    && (wParam == SpiSetDeskWallpaper
+                        || System.Runtime.InteropServices.Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet"));
+        }
+
+        // שורת המשימות נצבעת מחדש באנימציה, ולכן ממתינים מעט לפני הדגימה
+        private void ScheduleColorSample() => _sampleColorAfterUtc = DateTime.UtcNow.AddSeconds(2);
+
         private IntPtr WndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam, UIntPtr id, UIntPtr refData)
         {
             if (_taskbarCreatedMessage != 0 && msg == _taskbarCreatedMessage && !_closed)
             {
                 UpdatePosition();
                 _zOrderGuard?.OnTaskbarRecreated();
+                ScheduleColorSample();
                 ApplyClockVisibility();
+            }
+
+            if (ChangesTaskbarColor(msg, wParam, lParam))
+            {
+                ScheduleColorSample();
             }
 
             // כיבוי או יציאה מהחשבון: התהליך נהרג בלי יציאה מסודרת
@@ -951,18 +1002,37 @@ namespace HebrewTaskbarWidget
             // מעל השעון של Windows הרקע חייב להיות אטום, אחרת הטקסט שמתחת ייראה
             if (ClockSpaceReserver.IsActive)
             {
-                Color cover = TaskbarThemeService.IsTaskbarLightTheme()
-                    ? ColorHelper.FromArgb(255, 0xEE, 0xEE, 0xEE)
-                    : ColorHelper.FromArgb(255, 0x1C, 0x1C, 0x1C);
+                Color cover;
                 if (settings.UseCustomBackgroundColor && TryParseColor(settings.WidgetBackgroundColorHex, out Color custom))
                 {
                     cover = ColorHelper.FromArgb(255, custom.R, custom.G, custom.B);
                 }
+                else
+                {
+                    // הצבע האמיתי של שורת המשימות; אם אי אפשר לדגום (חלון מכסה אותה) ננסה בסבב הבא
+                    if (_sampleColorAfterUtc <= DateTime.UtcNow &&
+                        TaskbarClockLocator.TryLocateClockButton(out RECT nativeClock) &&
+                        TaskbarColorSampler.TrySample(nativeClock, out Color sampled))
+                    {
+                        _taskbarColor = sampled;
+                        _sampleColorAfterUtc = null;
+                    }
 
-                WidgetBackground.Background = new SolidColorBrush(cover);
+                    cover = _taskbarColor ?? (TaskbarThemeService.IsTaskbarLightTheme()
+                        ? ColorHelper.FromArgb(255, 0xEE, 0xEE, 0xEE)
+                        : ColorHelper.FromArgb(255, 0x1C, 0x1C, 0x1C));
+                }
+
+                if (WidgetBackground.Background is not SolidColorBrush brush || brush.Color != cover)
+                {
+                    WidgetBackground.Background = new SolidColorBrush(cover);
+                }
+
                 _lastUseCustomBackground = null; // לצייר מחדש את הרקע הרגיל כשיוצאים מהמצב
                 return;
             }
+
+            _sampleColorAfterUtc = DateTime.MinValue; // בפעם הבאה שמחליפים את השעון דוגמים מחדש
 
             if (_lastUseCustomBackground == settings.UseCustomBackgroundColor &&
                 _lastBackgroundColorHex == settings.WidgetBackgroundColorHex &&

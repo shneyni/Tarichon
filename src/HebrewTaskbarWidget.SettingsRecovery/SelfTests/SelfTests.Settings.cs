@@ -407,6 +407,7 @@ namespace HebrewTaskbarWidget.SelfTests
                 window.HideWindowsClockCheckBox.IsOn = true;
                 await WaitIdleAsync();
                 Check(window.ShowGregorianClockCheckBox.IsOn, "השעה הלועזית נשארה כבויה");
+                Check(window.ShowSecondsCheckBox.IsOn, "השניות לא הודלקו");
                 await ApplyAsync(window);
                 Check(SettingsService.Current.HideWindowsClock && SettingsService.Current.ShowGregorianClock, "לא נשמר");
                 Check(WindowsClockVisibilityService.HideNative(), "ההסתרה מול מפתח הבדיקות נכשלה");

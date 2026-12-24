@@ -1609,6 +1609,7 @@ namespace HebrewTaskbarWidget
             if (wantHidden)
             {
                 ShowGregorianClockCheckBox.IsOn = true;
+                ShowSecondsCheckBox.IsOn = true; // כמו שעון Windows עם שניות; אפשר לכבות אחר כך
             }
 
             // רווח שצומצם נשאר מצומצם עד הפעלה מחדש נוספת של Explorer

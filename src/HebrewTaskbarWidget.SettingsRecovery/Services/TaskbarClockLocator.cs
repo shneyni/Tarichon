@@ -121,8 +121,27 @@ namespace HebrewTaskbarWidget.Services
             }
         }
 
-        private static RECT? FindClockRect(IntPtr trayWnd)
+        private static RECT? FindClockRect(IntPtr trayWnd, ref AutomationElement? cachedClock)
         {
+            // כמו בחץ: שומרים את הכפתור שנמצא, וסורקים את כל שורת המשימות רק כשהוא כבר לא תקף
+            if (cachedClock is not null)
+            {
+                try
+                {
+                    UiaRect bounds = cachedClock.Current.BoundingRectangle;
+                    if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0)
+                    {
+                        return ToRect(bounds);
+                    }
+                }
+                catch
+                {
+                    // הכפתור הוסר - מחפשים מחדש
+                }
+
+                cachedClock = null;
+            }
+
             try
             {
                 var condition = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button);
@@ -133,7 +152,13 @@ namespace HebrewTaskbarWidget.Services
                     if (name.IndexOf(ClockSpaceReserver.Filler) >= 0 || name.Contains(today))
                     {
                         UiaRect bounds = button.Current.BoundingRectangle;
-                        return bounds.IsEmpty ? null : ToRect(bounds);
+                        if (bounds.IsEmpty)
+                        {
+                            return null;
+                        }
+
+                        cachedClock = button;
+                        return ToRect(bounds);
                     }
                 }
             }
@@ -192,6 +217,7 @@ namespace HebrewTaskbarWidget.Services
         private static void UiaLoop()
         {
             AutomationElement? cachedChevron = null;
+            AutomationElement? cachedClock = null;
             IntPtr cachedTray = IntPtr.Zero;
 
             while (true)
@@ -214,6 +240,7 @@ namespace HebrewTaskbarWidget.Services
                 if (trayWnd != cachedTray)
                 {
                     cachedChevron = null;
+                    cachedClock = null;
                     cachedTray = trayWnd;
                 }
 
@@ -224,7 +251,7 @@ namespace HebrewTaskbarWidget.Services
                     completed = TryFindChevronRect(trayWnd, ref cachedChevron, out found);
                 }
 
-                RECT? clock = trayWnd != IntPtr.Zero && ClockSpaceReserver.IsActive ? FindClockRect(trayWnd) : null;
+                RECT? clock = trayWnd != IntPtr.Zero && ClockSpaceReserver.IsActive ? FindClockRect(trayWnd, ref cachedClock) : null;
 
                 lock (UiaSync)
                 {
