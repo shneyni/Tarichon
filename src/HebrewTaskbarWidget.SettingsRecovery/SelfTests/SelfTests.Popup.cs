@@ -29,7 +29,7 @@ namespace HebrewTaskbarWidget.SelfTests
             Add("Popup: נפתח ונסגר בהחלקה", PopupSlidesOpenAndClosed);
             Add("Popup: בחירת יום מעדכנת את הכותרת והזמנים, וחזרה להיום", PopupDaySelection);
             Add("Popup: ניווט בין חודשים בלי שהחלון זז או משנה גודל", PopupMonthNavigationKeepsWindowStable);
-            Add("Popup: בחירת חודש ושנה בלי שהחלון זז", PopupYearViewJumpsToAnyYear);
+            Add("Popup: מעבר לתאריך לועזי לפי יום, חודש ושנה", PopupGregorianDateSelection);
             Add("Popup: לוח השנה מעל זמני היום לפי ההגדרה", PopupSectionOrderFollowsSetting);
             Add("Popup: כיווץ זמני היום נשמר והחלון לא זז", PopupExpandCollapsePersists);
             Add("Popup: לוח השנה העליון סגור בכל פתיחה מחדש", PopupTopCalendarIsNotRemembered);
@@ -169,7 +169,7 @@ namespace HebrewTaskbarWidget.SelfTests
             {
                 (mode switch { CalendarDisplayMode.Hebrew => popup.HebrewModeRadio, CalendarDisplayMode.Gregorian => popup.GregorianModeRadio, _ => popup.BothModeRadio }).IsChecked = true;
                 await CheckStableAsync(popup, initial, $"תצוגה {mode}");
-                string title = picker.MonthYearText.Text;
+                string title = GridTitle(picker);
                 for (int i = 0; i < 14; i++)
                 {
                     Click(picker.NextMonthButton);
@@ -177,19 +177,23 @@ namespace HebrewTaskbarWidget.SelfTests
                     Check(Math.Abs(picker.ActualHeight - calendarHeight) < 1, $"גובה הלוח השתנה ({mode}, {i})");
                 }
 
-                Check(picker.MonthYearText.Text != title, "החודש לא התקדם");
+                Check(GridTitle(picker) != title, "החודש לא התקדם");
                 for (int i = 0; i < 14; i++)
                 {
                     Click(picker.PrevMonthButton);
                 }
 
                 await CheckStableAsync(popup, initial, $"חזרה אחורה ({mode})");
-                CheckEqual(title, picker.MonthYearText.Text, $"חזרה לאותו חודש ({mode})");
+                CheckEqual(title, GridTitle(picker), $"חזרה לאותו חודש ({mode})");
             }
         }
 
-        /// <summary>הכותרת פותחת את בחירת החודש והשנה; שנה מוקלדת ובחירת חודש חוזרות לרשת הימים באותו גובה.</summary>
-        private static async Task PopupYearViewJumpsToAnyYear()
+        // כותרת החודש של הרשת עצמה (העברי למעלה, הלועזי למטה)
+        private static string GridTitle(HebrewCalendarPicker picker) =>
+            (picker.Mode == CalendarSystem.Hebrew ? picker.HebrewTitleText : picker.GregorianTitleText).Text;
+
+        /// <summary>חלק הכותרת הלועזי פותח בחירת תאריך לועזי; הבחירה חוזרת לרשת הימים באותו גובה.</summary>
+        private static async Task PopupGregorianDateSelection()
         {
             ZmanimPopup popup = await ShowPopupAsync(aboveWidget: true);
             var initial = Placement(popup);
@@ -198,33 +202,23 @@ namespace HebrewTaskbarWidget.SelfTests
             await WaitIdleAsync();
             double calendarHeight = picker.ActualHeight;
 
-            Click(picker.TitleButton);
-            await CheckStableAsync(popup, initial, "פתיחת בחירת השנה");
-            CheckEqual(Visibility.Visible, picker.MonthView.Visibility, "בחירת השנה לא נפתחה");
-            Check(Math.Abs(picker.ActualHeight - calendarHeight) < 1, "גובה הלוח השתנה בבחירת השנה");
-            CheckEqual(12, picker.MonthsGrid.Children.Count, "מספר החודשים");
+            Click(picker.GregorianTitleButton);
+            await CheckStableAsync(popup, initial, "פתיחת בחירת תאריך לועזי");
+            CheckEqual(Visibility.Visible, picker.DatePickView.Visibility, "הבחירה לא נפתחה");
+            Check(Math.Abs(picker.ActualHeight - calendarHeight) < 1, "גובה הלוח השתנה");
 
-            picker.YearBox.Value = 1950;
+            // 15 במרץ 1950
+            picker.YearList.SelectedIndex = 1950 - CalendarMonthBuilder.SupportedYears(CalendarSystem.Gregorian).Min;
+            picker.MonthList.SelectedIndex = 2;
+            picker.DayList.SelectedIndex = 14;
             await WaitIdleAsync();
-            CheckEqual("1950", picker.MonthYearText.Text, "השנה המוקלדת");
-            Click(picker.MonthsGrid.Children.OfType<Button>().Single(b => b.Tag is 3));
-            await CheckStableAsync(popup, initial, "בחירת חודש");
+            Click(picker.DateGoButton);
+            await CheckStableAsync(popup, initial, "מעבר לתאריך");
+
             CheckEqual(Visibility.Visible, picker.DayView.Visibility, "לא חזר לרשת הימים");
-            CheckEqual("מרץ 1950", picker.MonthYearText.Text, "החודש שנבחר");
-
-            Click(DayButtons(picker).First(b => Cell(b).IsInDisplayedMonth));
-            await WaitIdleAsync();
+            CheckEqual(new DateTime(1950, 3, 15), picker.SelectedDate!.Value, "התאריך שנבחר");
+            CheckEqual("מרץ 1950", picker.GregorianTitleText.Text, "כותרת לועזית");
             Check(popup.TodayButton.Visibility == Visibility.Visible, "\"היום\" לא מוצג ביום מ-1950");
-            Check(popup.HeaderDateText.Text.Contains("מרץ"), $"הכותרת: {popup.HeaderDateText.Text}");
-
-            // שנה עברית מעוברת: 13 חודשים
-            popup.HebrewModeRadio.IsChecked = true;
-            await WaitIdleAsync();
-            Click(picker.TitleButton);
-            picker.YearBox.Value = 5784;
-            await WaitIdleAsync();
-            CheckEqual(13, picker.MonthsGrid.Children.Count, "חודשי שנה מעוברת");
-            await CheckStableAsync(popup, initial, "שנה עברית");
         }
 
         private static async Task PopupSectionOrderFollowsSetting()
@@ -318,21 +312,27 @@ namespace HebrewTaskbarWidget.SelfTests
             HebrewCalendarPicker picker = popup.HebrewDatePicker;
             double calendarHeight = picker.ActualHeight;
 
-            Click(picker.HebrewDateButton);
+            Click(picker.HebrewTitleButton);
             await CheckStableAsync(popup, initial, "פתיחת בחירת תאריך עברי");
-            CheckEqual(Visibility.Visible, picker.HebrewDateView.Visibility, "הבחירה לא נפתחה");
+            CheckEqual(Visibility.Visible, picker.DatePickView.Visibility, "הבחירה לא נפתחה");
             Check(Math.Abs(picker.ActualHeight - calendarHeight) < 1, "גובה הלוח השתנה");
 
             // כ"ה כסלו תשפ"ז
-            picker.HebrewYearList.SelectedIndex = 5787 - HebrewDatePick.MinYear;
-            picker.HebrewMonthList.SelectedIndex = 2;
-            picker.HebrewDayList.SelectedIndex = 24;
+            picker.YearList.SelectedIndex = 5787 - HebrewDatePick.MinYear;
+            picker.MonthList.SelectedIndex = 2;
+            picker.DayList.SelectedIndex = 24;
             await WaitIdleAsync();
-            Click(picker.HebrewDateGoButton);
+            Click(picker.DateGoButton);
             await CheckStableAsync(popup, initial, "מעבר לתאריך");
 
             CheckEqual(Visibility.Visible, picker.DayView.Visibility, "לא חזר לרשת הימים");
             CheckEqual(HebrewCalendarMath.ToGregorian(5787, HebrewMonth.Kislev, 25), picker.SelectedDate!.Value, "התאריך שנבחר");
+
+            Click(picker.HebrewTitleButton);
+            await WaitIdleAsync();
+            picker.YearList.SelectedIndex = 5784 - HebrewDatePick.MinYear;
+            await WaitIdleAsync();
+            CheckEqual(13, picker.MonthList.Items.Count, "חודשי שנה מעוברת");
         }
 
         private static async Task PopupModeRadiosPersist()
@@ -423,28 +423,26 @@ namespace HebrewTaskbarWidget.SelfTests
             // עברי: תשרי תשפ"ז מתחיל בשבת ונמשך 30 יום - 6 שורות
             picker.SetMode(CalendarDisplayMode.Hebrew);
             await WaitIdleAsync();
-            CheckEqual("תשרי ה'תשפ\"ז", picker.MonthYearText.Text, "כותרת עברית");
+            CheckEqual("תשרי ה'תשפ\"ז", picker.HebrewTitleText.Text, "כותרת עברית");
             CheckEqual(42, picker.DaysGrid.Children.Count, "תאים בתשרי");
             Check(DayButtons(picker).Single(b => b.Tag as string == "Selected") is { } sel && Cell(sel).Date == selected, "היום הנבחר לא מסומן");
             Check(DayButtons(picker).All(b => FindDescendants<TextBlock>(b).Count(t => t.Text.Length > 0) == 1), "בתצוגה עברית יש כיתוב משני");
             await SnapshotAsync(picker, $"calendar-hebrew-{ThemeName(dark)}");
             CheckTextContrast(picker, dark, "לוח עברי", OutOfMonthDay);
-            CheckEqual(Visibility.Visible, picker.SubtitleText.Visibility, "שורת המשנה בעברי");
-            CheckEqual("ספטמבר–אוקטובר 2026", picker.SubtitleText.Text, "החודשים הלועזיים בעברי");
+            CheckEqual("ספטמבר–אוקטובר 2026", picker.GregorianTitleText.Text, "החודשים הלועזיים בעברי");
 
             // לועזי: בלי כיתוב משני
             picker.SetMode(CalendarDisplayMode.Gregorian);
             await WaitIdleAsync();
-            CheckEqual("אוקטובר 2026", picker.MonthYearText.Text, "כותרת לועזית");
+            CheckEqual("אוקטובר 2026", picker.GregorianTitleText.Text, "כותרת לועזית");
             Check(DayButtons(picker).All(b => FindDescendants<TextBlock>(b).Count(t => t.Text.Length > 0) == 1), "בתצוגה לועזית יש כיתוב משני");
             await SnapshotAsync(picker, $"calendar-gregorian-{ThemeName(dark)}");
 
             // עברי ולועזי: רשת לועזית ומתחת לכל יום היום העברי
             picker.SetMode(CalendarDisplayMode.Both);
             await WaitIdleAsync();
-            CheckEqual("אוקטובר 2026", picker.MonthYearText.Text, "כותרת בתצוגה משולבת");
-            CheckEqual("תשרי–חשון ה'תשפ\"ז", picker.SubtitleText.Text, "שורת המשנה");
-            CheckEqual(Visibility.Visible, picker.SubtitleText.Visibility, "שורת המשנה מוצגת");
+            CheckEqual("אוקטובר 2026", picker.GregorianTitleText.Text, "כותרת בתצוגה משולבת");
+            CheckEqual("תשרי–חשון ה'תשפ\"ז", picker.HebrewTitleText.Text, "החודשים העבריים");
             Button first = DayButtons(picker).First(b => Cell(b).Date == new DateTime(2026, 10, 1));
             CheckEqual("כ'", Cell(first).SecondaryLabel, "היום העברי של 1 באוקטובר");
             Check(FindDescendants<TextBlock>(first).Any(t => t.Text == "כ'"), "הכיתוב העברי לא מוצג בתא");
@@ -453,9 +451,9 @@ namespace HebrewTaskbarWidget.SelfTests
 
             // ניווט וחזרה
             Click(picker.NextMonthButton);
-            CheckEqual("נובמבר 2026", picker.MonthYearText.Text, "חודש הבא");
+            CheckEqual("נובמבר 2026", picker.GregorianTitleText.Text, "חודש הבא");
             Click(picker.PrevMonthButton);
-            CheckEqual("אוקטובר 2026", picker.MonthYearText.Text, "חודש קודם");
+            CheckEqual("אוקטובר 2026", picker.GregorianTitleText.Text, "חודש קודם");
 
             // בחירת יום
             DateTime? picked = null;
