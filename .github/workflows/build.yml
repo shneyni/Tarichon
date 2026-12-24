@@ -35,4 +35,17 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test tests\HebrewTaskbarWidget.Tests
+      - name: Run tests
+        run: dotnet test tests\HebrewTaskbarWidget.Tests --logger "trx;LogFileName=tests.trx" --results-directory TestResults
+      # Puts the failed tests on the run's summary page, so there is no need to dig in the log
+      - name: Show failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path TestResults\tests.trx)) { return }
+          [xml]$trx = Get-Content TestResults\tests.trx -Raw -Encoding utf8
+          foreach ($test in $trx.TestRun.Results.UnitTestResult) {
+            if ($test.outcome -ne 'Failed') { continue }
+            $message = "$($test.Output.ErrorInfo.Message)".Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+            Write-Output "::error title=$($test.testName)::$message"
+          }
