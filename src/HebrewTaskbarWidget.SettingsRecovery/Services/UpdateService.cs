@@ -26,7 +26,7 @@ namespace HebrewTaskbarWidget.Services
     public static class UpdateService
     {
         // המאגר שממנו יוצאות הגרסאות: בדיקת העדכונים, קישור "קוד המקור" ודף האודות
-        internal const string GitHubOwner = "yosef-chai";
+        internal const string GitHubOwner = "shneyni";
         private const string GitHubRepo = "Tarichon";
 
         /// <summary>Tarichon-Setup-&lt;גרסה&gt;.exe, השם שהקימפול של Tarichon-Setup.iss יוצר כמו שהוא.</summary>

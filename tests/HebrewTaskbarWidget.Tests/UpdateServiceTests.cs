@@ -8,8 +8,8 @@ public class UpdateServiceTests
     [Fact]
     public void ChecksForUpdatesInTheFork()
     {
-        Assert.Equal("yosef-chai", UpdateService.GitHubOwner);
-        Assert.Equal("https://github.com/yosef-chai/Tarichon", UpdateService.RepositoryUrl);
+        Assert.Equal("shneyni", UpdateService.GitHubOwner);
+        Assert.Equal("https://github.com/shneyni/Tarichon", UpdateService.RepositoryUrl);
     }
 
     /// <summary>הסדר שבו GitHub מחזיר את קבצי ה-Release (לפי שם): ה-Full מופיע לפני הרגיל.</summary>
