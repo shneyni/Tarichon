@@ -154,8 +154,10 @@ namespace HebrewTaskbarWidget.SelfTests
             Check(!ReferenceEquals(zmanim, popup.ZmanimList.ItemsSource), "הזמנים לא חושבו מחדש");
             CheckEqual(Visibility.Visible, popup.TodayButton.Visibility, "כפתור \"היום\"");
             Check(DayButtons(popup.HebrewDatePicker).Single(b => b.Tag as string == "Selected") is { } selected && Cell(selected).Date == picked, "היום שנבחר לא מסומן");
-            Check(popup.HeaderDateText.Text.Contains(picked.Day.ToString(), StringComparison.Ordinal)
-                  || popup.HebrewDatePicker.DisplayMode == CalendarDisplayMode.Hebrew, "הכותרת לא של היום שנבחר");
+            string headerDay = popup.HebrewDatePicker.DisplayMode == CalendarDisplayMode.Gregorian
+                ? picked.Day.ToString()
+                : HebrewGematria.FormatDay(HebrewDateFormatter.Calendar.GetDayOfMonth(picked));
+            Check(popup.HeaderDateText.Text.Contains(headerDay, StringComparison.Ordinal), "הכותרת לא של היום שנבחר");
 
             // חזרה להיום
             Click(popup.TodayButton);

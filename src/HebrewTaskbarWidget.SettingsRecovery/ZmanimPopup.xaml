@@ -100,6 +100,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
                                 <TextBlock x:Name="HeaderDateText" x:FieldModifier="internal" Style="{StaticResource BodyTextBlockStyle}"
@@ -113,7 +114,12 @@
                                                FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{ThemeResource AccentForegroundBrush}" />
                                 </Border>
                             </StackPanel>
-                            <Button x:Name="ExpandButton" x:FieldModifier="internal" Grid.Column="1" VerticalAlignment="Center"
+                            <!-- ליד החץ, ומוצג רק כשנבחר יום שאינו היום -->
+                            <Button x:Name="TodayButton" x:FieldModifier="internal" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0"
+                                    Style="{StaticResource HeaderChevronButtonStyle}" FontSize="14"
+                                    Content="&#xE8D1;" Click="TodayButton_Click" Visibility="Collapsed"
+                                    ToolTipService.ToolTip="חזרה להיום" AutomationProperties.Name="חזרה להיום" />
+                            <Button x:Name="ExpandButton" x:FieldModifier="internal" Grid.Column="2" VerticalAlignment="Center"
                                     Style="{StaticResource HeaderChevronButtonStyle}" Click="ExpandButton_Click" />
                         </Grid>
                     </Border>
@@ -138,7 +144,7 @@
                         </Grid>
                     </Grid>
 
-                    <!-- תחתית: תצוגת הלוח, ובקצה חזרה להיום והגדרות -->
+                    <!-- תחתית: תצוגת הלוח, ובקצה הגדרות -->
                     <Border Grid.Row="3" Background="{ThemeResource FooterBackgroundBrush}" CornerRadius="0,0,7,7"
                             BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
                         <Grid>
@@ -163,9 +169,6 @@
                             </Border>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                                <Button x:Name="TodayButton" x:FieldModifier="internal" Style="{StaticResource FooterIconButtonStyle}"
-                                        Content="&#xE8D1;" Click="TodayButton_Click" Visibility="Collapsed"
-                                        ToolTipService.ToolTip="חזרה להיום" AutomationProperties.Name="חזרה להיום" />
                                 <Button x:Name="SettingsButton" x:FieldModifier="internal" Style="{StaticResource FooterIconButtonStyle}"
                                         Content="&#xE713;" Click="SettingsButton_Click"
                                         ToolTipService.ToolTip="הגדרות" AutomationProperties.Name="הגדרות" />

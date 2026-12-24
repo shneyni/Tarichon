@@ -578,20 +578,21 @@ namespace HebrewTaskbarWidget
             SettingsService.Save(settings);
         }
 
-        /// <summary>כותרת קצרה כמו ב-Windows ("שבת 28 נובמבר"), ושורת מידע בלי לחזור על אותו תאריך.</summary>
+        /// <summary>כותרת קצרה ("שבת י״ח כסלו", ובתצוגה לועזית "שבת 28 נובמבר"), ושורת מידע עם התאריך בלוח השני.</summary>
         private void UpdateHeaderDate()
         {
             string day = DayOfWeekNames[(int)_selectedDate.DayOfWeek].Replace("יום ", string.Empty);
             int hebrewYear = HebrewDateFormatter.Calendar.GetYear(_selectedDate);
             string hebrewShort = $"{HebrewGematria.FormatDay(HebrewDateFormatter.Calendar.GetDayOfMonth(_selectedDate))} " +
                 HebrewDateFormatter.GetMonthName(HebrewDateFormatter.Calendar.GetMonth(_selectedDate), HebrewDateFormatter.Calendar.IsLeapYear(hebrewYear));
-            bool hebrewMode = HebrewDatePicker.DisplayMode == CalendarDisplayMode.Hebrew;
-            HeaderDateText.Text = hebrewMode
+            // ב"עברי" וב"עברי ולועזי" התאריך הגדול עברי והקטן לועזי; ב"לועזי" להפך
+            bool hebrewFirst = HebrewDatePicker.DisplayMode != CalendarDisplayMode.Gregorian;
+            HeaderDateText.Text = hebrewFirst
                 ? $"{day} {hebrewShort}"
                 : $"{day} {_selectedDate.Day} {CalendarMonthBuilder.GetGregorianMonthName(_selectedDate.Month)}";
 
             string? parasha = ParashaService.GetParashaName(_selectedDate);
-            string other = hebrewMode ? FormatGregorianLong(_selectedDate) : HebrewDateFormatter.Format(_selectedDate).BottomLine;
+            string other = hebrewFirst ? FormatGregorianLong(_selectedDate) : HebrewDateFormatter.Format(_selectedDate).BottomLine;
             DayInfoText.Text = parasha is null ? other : $"{other} · פרשת {parasha}";
         }
 
