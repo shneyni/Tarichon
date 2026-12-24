@@ -406,7 +406,7 @@
 
                         <TextBlock Style="{StaticResource GroupHeader}" Text="השעון של Windows" />
                         <controls:SettingsCard x:Name="HideWindowsClockCard" x:FieldModifier="internal" Glyph="&#xE917;" Header="החלפת השעון של Windows"
-                                               Description="הוידג'ט מוצג במקום השעון והתאריך של Windows, שיחזרו כשתאריכון ייסגר. השעון מוסתר בכל המסכים."
+                                               Description="הוידג'ט מוצג במקום השעון והתאריך של Windows, שיחזרו כשתאריכון ייסגר."
                                                Keywords="הסתרת התאריך והשעה Explorer רווח צמצום">
                             <ToggleSwitch x:Name="HideWindowsClockCheckBox" x:FieldModifier="internal" Toggled="HideWindowsClockCheckBox_CheckedChanged" />
                             <controls:SettingsCard.Details>

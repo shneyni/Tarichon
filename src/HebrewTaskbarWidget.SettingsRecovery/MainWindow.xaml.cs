@@ -283,9 +283,30 @@ namespace HebrewTaskbarWidget
             }
 
             AppSettings settings = SettingsService.Current;
-            WindowsClockVisibilityService.Apply(
-                settings.HideWindowsClock && settings.ShowWidget &&
-                _lastStableLeft.HasValue && !TaskbarClockLocator.IsTaskbarVertical());
+            bool replace = settings.HideWindowsClock && settings.ShowWidget &&
+                _lastStableLeft.HasValue && !TaskbarClockLocator.IsTaskbarVertical();
+
+            if (WindowsClockVisibilityService.GetMode() != WindowsClockMode.Native)
+            {
+                WindowsClockVisibilityService.Apply(replace);
+                return;
+            }
+
+            // Windows 11: השעון נשאר (מורחב) והוידג'ט מוצג מעליו
+            WindowsClockVisibilityService.Apply(false);
+            if (replace)
+            {
+                double scale = GetTaskbarDpiScale();
+                double clockWidth = TaskbarClockLocator.TryLocateClockButton(out RECT clock) ? clock.Width / scale : 0;
+                ClockSpaceReserver.Reserve(AppWindow.Size.Width / scale, clockWidth);
+                UpdatePosition();
+            }
+            else
+            {
+                ClockSpaceReserver.Restore();
+            }
+
+            ApplyBackground();
         }
 
         /// <summary>מי שהדליק את השעון בהגדרות Windows רוצה אותו: ההחלפה נכבית במקום להסתיר שוב.</summary>
@@ -927,6 +948,22 @@ namespace HebrewTaskbarWidget
         {
             AppSettings settings = SettingsService.Current;
 
+            // מעל השעון של Windows הרקע חייב להיות אטום, אחרת הטקסט שמתחת ייראה
+            if (ClockSpaceReserver.IsActive)
+            {
+                Color cover = TaskbarThemeService.IsTaskbarLightTheme()
+                    ? ColorHelper.FromArgb(255, 0xEE, 0xEE, 0xEE)
+                    : ColorHelper.FromArgb(255, 0x1C, 0x1C, 0x1C);
+                if (settings.UseCustomBackgroundColor && TryParseColor(settings.WidgetBackgroundColorHex, out Color custom))
+                {
+                    cover = ColorHelper.FromArgb(255, custom.R, custom.G, custom.B);
+                }
+
+                WidgetBackground.Background = new SolidColorBrush(cover);
+                _lastUseCustomBackground = null; // לצייר מחדש את הרקע הרגיל כשיוצאים מהמצב
+                return;
+            }
+
             if (_lastUseCustomBackground == settings.UseCustomBackgroundColor &&
                 _lastBackgroundColorHex == settings.WidgetBackgroundColorHex &&
                 _lastBackgroundOpacity == settings.WidgetBackgroundOpacity &&
@@ -1153,7 +1190,13 @@ namespace HebrewTaskbarWidget
             double newLeft;
             double newTop;
 
-            if (settings.PositionMode == WidgetPositionMode.FreeDrag && settings.FreeDragLeft.HasValue && settings.FreeDragTop.HasValue)
+            if (ClockSpaceReserver.IsActive && TaskbarClockLocator.TryLocateClockButton(out RECT nativeClock))
+            {
+                // ממורכז מעל השעון המורחב של Windows, בלי קשר למצב המיקום
+                newLeft = nativeClock.Left + (nativeClock.Width - widgetWidth) / 2.0;
+                newTop = nativeClock.Top + (nativeClock.Height - widgetHeight) / 2.0;
+            }
+            else if (settings.PositionMode == WidgetPositionMode.FreeDrag && settings.FreeDragLeft.HasValue && settings.FreeDragTop.HasValue)
             {
                 newLeft = settings.FreeDragLeft.Value * dpiScale;
                 newTop = settings.FreeDragTop.Value * dpiScale;
