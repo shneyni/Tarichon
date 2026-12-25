@@ -10,6 +10,8 @@ jobs:
   installer:
     runs-on: windows-2025
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -25,6 +27,33 @@ jobs:
             installer/Output/Tarichon-Setup-*.exe
             installer/Output/Tarichon-Portable.zip
           if-no-files-found: error
+      # A new version number gets a draft release with both files. Publishing it is one click,
+      # and the app only offers the update once it is published.
+      - name: Prepare the release draft
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $xml = [xml](Get-Content src/HebrewTaskbarWidget.SettingsRecovery/HebrewTaskbarWidget.csproj -Raw -Encoding utf8)
+          $version = "$($xml.Project.PropertyGroup.Version)".Trim()
+          $section = (Get-Content CHANGELOG.md -Raw -Encoding utf8) -split '(?m)^## ' |
+            Where-Object { $_.StartsWith("$version ") } | Select-Object -First 1
+          if (-not $section) { $section = $version }
+          "## $($section.Trim())" | Set-Content notes.md -Encoding utf8
+          $files = "installer/Output/Tarichon-Setup-$version.exe", "installer/Output/Tarichon-Portable.zip"
+
+          foreach ($tag in "v$version", $version) {
+            $release = gh release view $tag --json isDraft 2>$null | ConvertFrom-Json
+            if ($release) {
+              if (-not $release.isDraft) { Write-Output "Version $version is already published"; exit 0 }
+              gh release upload $tag $files --clobber
+              gh release edit $tag --notes-file notes.md --target $env:GITHUB_SHA
+              exit $LASTEXITCODE
+            }
+          }
+          gh release create "v$version" $files --draft --title "תאריכון $version" --notes-file notes.md --target $env:GITHUB_SHA
 
   # Separate job: a failing test does not block the installer
   tests:
