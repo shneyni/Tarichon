@@ -46,7 +46,8 @@
                 </MenuFlyoutItem>
             </MenuFlyout>
         </FlyoutBase.AttachedFlyout>
-        <Grid>
+        <!-- גובה מינימלי כגובה כפתורי המגש, כדי שגם וידג'ט בן שורה אחת יודגש באותו גובה -->
+        <Grid MinHeight="40">
         <!-- הדגשה בריחוף ובלחיצה (MainWindow.Highlight.cs) -->
         <Border x:Name="HighlightLayer" CornerRadius="4" BorderThickness="1"
                 Background="Transparent" BorderBrush="Transparent" IsHitTestVisible="False">

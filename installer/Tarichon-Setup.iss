@@ -5,7 +5,7 @@
 #define MyAppName "תאריכון"
 #define MyAppNameEn "Tarichon"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.2"
+  #define MyAppVersion "2.0.3"
 #endif
 #define MyAppPublisher "ישראל אמיתי ו-א.מ."
 #define MyAppURL "https://github.com/shneyni/Tarichon"
