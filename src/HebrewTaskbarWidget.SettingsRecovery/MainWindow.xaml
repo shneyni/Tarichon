@@ -46,6 +46,14 @@
                 </MenuFlyoutItem>
             </MenuFlyout>
         </FlyoutBase.AttachedFlyout>
+        <Grid>
+        <!-- הדגשה בריחוף ובלחיצה (MainWindow.Highlight.cs) -->
+        <Border x:Name="HighlightLayer" CornerRadius="4" BorderThickness="1"
+                Background="Transparent" BorderBrush="Transparent" IsHitTestVisible="False">
+            <Border.BackgroundTransition>
+                <BrushTransition Duration="0:0:0.083" />
+            </Border.BackgroundTransition>
+        </Border>
         <StackPanel x:Name="RootLayoutPanel"
                     Orientation="Horizontal"
                     HorizontalAlignment="Center"
@@ -121,5 +129,6 @@
                            Text="" />
             </StackPanel>
         </StackPanel>
+        </Grid>
     </Border>
 </Window>

@@ -216,6 +216,7 @@ namespace HebrewTaskbarWidget
             WidgetBackground.PointerMoved += WidgetBackground_PointerMoved;
             WidgetBackground.PointerReleased += WidgetBackground_PointerReleased;
             WidgetBackground.PointerCaptureLost += (_, _) => EndCtrlDrag();
+            HookHighlight();
             WidgetBackground.RightTapped += WidgetBackground_RightTapped;
             WidgetBackground.Holding += (_, _) => _leftButtonDownPending = false;
             WidgetBackground.Loaded += WidgetBackground_Loaded;
@@ -1482,12 +1483,14 @@ namespace HebrewTaskbarWidget
             if (wasOpen)
             {
                 _zmanimPopup?.CloseOnce();
+                UpdateHighlight();
                 return;
             }
 
             if (_zmanimPopup is not null)
             {
                 _zmanimPopup.Reopen();
+                UpdateHighlight();
                 return;
             }
 
@@ -1498,6 +1501,7 @@ namespace HebrewTaskbarWidget
                 if (ReferenceEquals(_zmanimPopup, popup))
                 {
                     _zmanimPopup = null;
+                    UpdateHighlight();
                 }
             };
             _zmanimPopup = popup;
@@ -1506,6 +1510,7 @@ namespace HebrewTaskbarWidget
             PointInt32 position = AppWindow.Position;
             popup.PositionAboveWidget(position.X, position.Y, AppWindow.Size.Width, _cachedEdgeSnapAlignment);
             popup.Show();
+            UpdateHighlight();
         }
 
         private async void AboutMenuItem_Click(object sender, RoutedEventArgs e)
