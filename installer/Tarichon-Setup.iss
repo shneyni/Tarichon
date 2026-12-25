@@ -8,7 +8,7 @@
   #define MyAppVersion "2.0.0"
 #endif
 #define MyAppPublisher "ישראל אמיתי ו-א.מ."
-#define MyAppURL "https://github.com/yosef-chai/Tarichon"
+#define MyAppURL "https://github.com/shneyni/Tarichon"
 #define MyAppExeName "HebrewTaskbarWidget.exe"
 #define MySettingsExeName "HebrewTaskbarWidgetSettings.exe"
 #define MySettingsDisplayName "הגדרות תאריכון"

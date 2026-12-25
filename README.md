@@ -7,12 +7,12 @@
 <p align="center">התאריך העברי, פרשת השבוע וזמני היום בשורת המשימות של Windows</p>
 
 <p align="center">
-  <a href="https://github.com/yosef-chai/Tarichon/releases/latest"><img src="https://img.shields.io/github/v/release/yosef-chai/Tarichon?label=release" alt="הגרסה האחרונה"></a>
+  <a href="https://github.com/shneyni/Tarichon/releases/latest"><img src="https://img.shields.io/github/v/release/shneyni/Tarichon?label=release" alt="הגרסה האחרונה"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 ו-11">
 </p>
 
 <p align="center">
-  <a href="https://github.com/yosef-chai/Tarichon/releases/latest"><b>הורדה</b></a> ·
+  <a href="https://github.com/shneyni/Tarichon/releases/latest"><b>הורדה</b></a> ·
   <a href="#תכונות">תכונות</a> ·
   <a href="CHANGELOG.md">מה חדש</a> ·
   <a href="#בנייה-מקוד-המקור">בנייה</a>
@@ -42,7 +42,7 @@
 
 ## התקנה
 
-מורידים מ[דף הגרסה האחרונה](https://github.com/yosef-chai/Tarichon/releases/latest) אחד משניים:
+מורידים מ[דף הגרסה האחרונה](https://github.com/shneyni/Tarichon/releases/latest) אחד משניים:
 
 - **קובץ התקנה:** `Tarichon-Setup-x.y.z.exe`, מתאים לרוב המשתמשים.
 - **גרסה ניידת:** `Tarichon-Portable.zip`. מחלצים ומפעילים את `HebrewTaskbarWidget.exe`.
