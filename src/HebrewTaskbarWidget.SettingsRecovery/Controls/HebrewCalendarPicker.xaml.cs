@@ -180,7 +180,8 @@ namespace HebrewTaskbarWidget.Controls
             else
             {
                 year = picked.Year;
-                monthNames = Enumerable.Range(1, 12).Select(CalendarMonthBuilder.GetGregorianMonthName).ToList();
+                // המספר לפני השם, למי שלא מכיר את שמות החודשים הלועזיים
+                monthNames = Enumerable.Range(1, 12).Select(m => $"{m} · {CalendarMonthBuilder.GetGregorianMonthName(m)}").ToList();
                 monthIndex = picked.Month - 1;
                 day = picked.Day;
                 dayCount = DateTime.DaysInMonth(picked.Year, picked.Month);
