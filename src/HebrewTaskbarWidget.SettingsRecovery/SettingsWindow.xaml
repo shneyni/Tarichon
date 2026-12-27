@@ -10,7 +10,7 @@
     </Window.SystemBackdrop>
 
     <!-- צבעי התוכנה: Themes/SettingsTheme.xaml (ממוזג ב-App.xaml). כאן סגנונות של החלון הזה בלבד. -->
-    <Grid x:Name="RootGrid" FlowDirection="RightToLeft" Language="he-IL" SizeChanged="RootGrid_SizeChanged">
+    <Grid x:Name="RootGrid" FlowDirection="RightToLeft" Language="he-IL" SizeChanged="RootGrid_SizeChanged" KeyboardAcceleratorPlacementMode="Hidden">
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
             <RowDefinition Height="*" />
@@ -264,7 +264,7 @@
 
         <!-- ניווט: צדדי, מצומצם לסמלילים בחלון צר, ונפתח מכפתור בשורת הכותרת בחלון צר מאוד -->
         <NavigationView x:Name="NavView" x:FieldModifier="internal" Grid.Row="1"
-                        PaneDisplayMode="Auto" OpenPaneLength="280"
+                        PaneDisplayMode="Auto" OpenPaneLength="190"
                         ExpandedModeThresholdWidth="900" CompactModeThresholdWidth="640"
                         IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="False"
                         IsTitleBarAutoPaddingEnabled="False" AlwaysShowHeader="False"
@@ -286,11 +286,8 @@
                 <NavigationViewItem Content="שולחן העבודה" Tag="פרטי היום בגדול, ישירות על שולחן העבודה">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE7F4;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="כללי" Tag="הפעלה עם Windows, מראה החלון, עדכונים ושחזור">
+                <NavigationViewItem Content="כללי" Tag="הפעלה עם Windows, מראה החלון, עדכונים, שחזור ואודות">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="אודות" Tag="פרטי התוכנה ומקורות">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
 
@@ -1127,12 +1124,8 @@
                                                Description="מחזיר את כל ההגדרות למצב ההתחלתי">
                             <Button x:Name="RestoreDefaultsButton" Content="שחזור" Style="{StaticResource ActionButtonStyle}" Margin="0" Click="RestoreDefaultsButton_Click" />
                         </controls:SettingsCard>
-                    </StackPanel>
-                </ScrollViewer>
 
-                <!-- עמוד 7: אודות -->
-                <ScrollViewer x:Name="AboutTabScrollViewer" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                    <StackPanel Style="{StaticResource PageStackStyle}">
+                        <TextBlock Style="{StaticResource GroupHeader}" Text="אודות" />
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="20,18">
                             <Grid>
@@ -1158,6 +1151,7 @@
                                                Description="מבוסס על KosherJava דרך Yitzchok/Zmanim, מאת אליהו הרשפלד (רישיון LGPL 2.1)" />
                     </StackPanel>
                 </ScrollViewer>
+
                 </Grid>
 
                 <!-- סרגל פעולות תחתון: תמיד גלוי, הכפתורים יורדים שורה בחלון צר -->

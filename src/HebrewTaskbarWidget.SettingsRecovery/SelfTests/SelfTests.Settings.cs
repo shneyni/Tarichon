@@ -562,7 +562,7 @@ namespace HebrewTaskbarWidget.SelfTests
                 await WaitIdleAsync(200);
                 var root = (FrameworkElement)window.Content;
                 CheckEqual(dark ? ElementTheme.Dark : ElementTheme.Light, root.ActualTheme, "ערכת הנושא של החלון");
-                for (int tab = 0; tab <= SettingsWindow.AboutTabIndex; tab++)
+                for (int tab = 0; tab <= SettingsWindow.GeneralTabIndex; tab++)
                 {
                     window.SelectTab(tab);
                     await WaitIdleAsync(250);
@@ -614,7 +614,7 @@ namespace HebrewTaskbarWidget.SelfTests
             }
 
             var problems = new List<string>();
-            for (int tab = 0; tab <= SettingsWindow.AboutTabIndex; tab++)
+            for (int tab = 0; tab <= SettingsWindow.GeneralTabIndex; tab++)
             {
                 window.SelectTab(tab);
                 await WaitIdleAsync(700); // אחרי אנימציית המעבר בין עמודים

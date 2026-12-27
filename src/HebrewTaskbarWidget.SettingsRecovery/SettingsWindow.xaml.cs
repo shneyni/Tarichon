@@ -90,7 +90,6 @@ namespace HebrewTaskbarWidget
         public const int NotificationsTabIndex = 3;
         public const int DesktopTabIndex = 4;
         public const int GeneralTabIndex = 5;
-        public const int AboutTabIndex = 6;
 
         private AppSettings _working;
         private bool _isLoading;
@@ -148,7 +147,7 @@ namespace HebrewTaskbarWidget
             _pages = new[]
             {
                 WidgetTabScrollViewer, CalendarTabScrollViewer, ZmanimTabScrollViewer, NotificationsTabScrollViewer,
-                DesktopTabScrollViewer, GeneralTabScrollViewer, AboutTabScrollViewer,
+                DesktopTabScrollViewer, GeneralTabScrollViewer,
             };
 
             InitializeWindowChrome();
