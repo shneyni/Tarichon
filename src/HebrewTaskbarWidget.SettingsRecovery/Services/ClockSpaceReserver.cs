@@ -24,6 +24,7 @@ namespace HebrewTaskbarWidget.Services
 
         private static DateTime _nextAdjustUtc;
         private static int _count = 8;
+        private static double _widthAtLastGrowth;
 
         public static bool IsActive { get; private set; }
 
@@ -69,8 +70,11 @@ namespace HebrewTaskbarWidget.Services
                     return;
                 }
 
-                if (clockWidth > 0 && clockWidth < widgetWidth)
+                // אם הרוחב שנמדד לא השתנה מאז ההוספה הקודמת, לא מוסיפים עוד: כך מדידה שגויה
+                // (או Explorer שעוד לא התעדכן) לא מנפחת את השעון בלי סוף
+                if (clockWidth > 0 && clockWidth < widgetWidth && Math.Abs(clockWidth - _widthAtLastGrowth) >= 1)
                 {
+                    _widthAtLastGrowth = clockWidth;
                     _count += Math.Max(1, (int)((widgetWidth - clockWidth) / 8));
                 }
                 else if (clockWidth > widgetWidth + 16)

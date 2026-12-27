@@ -71,9 +71,7 @@ namespace HebrewTaskbarWidget
 
             if (_settingsOnly)
             {
-                var settingsWindow = new SettingsWindow();
-                settingsWindow.Closed += (_, _) => Shutdown();
-                settingsWindow.Activate();
+                OpenSettingsOnly();
                 return;
             }
 
@@ -82,7 +80,8 @@ namespace HebrewTaskbarWidget
             {
                 _singleInstanceMutex.Dispose();
                 _singleInstanceMutex = null;
-                _ = ShowAlreadyRunningAndExitAsync();
+                // הוידג'ט כבר רץ: הפעלה נוספת פותחת את ההגדרות, גם כשהוידג'ט מוסתר
+                OpenSettingsOnly();
                 return;
             }
 
@@ -128,14 +127,12 @@ namespace HebrewTaskbarWidget
         }
 #endif
 
-        private static async Task ShowAlreadyRunningAndExitAsync()
+        /// <summary>חלון הגדרות בלבד, בלי וידג'ט; סגירתו מסיימת את התהליך הזה.</summary>
+        private void OpenSettingsOnly()
         {
-            await AppMessageBoxWindow.ShowAsync(
-                "תאריכון כבר פועל.\nניתן למצוא אותו צמוד לשעון בשורת המשימות.",
-                "תאריכון",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            Shutdown();
+            var settingsWindow = new SettingsWindow();
+            settingsWindow.Closed += (_, _) => Shutdown();
+            settingsWindow.Activate();
         }
 
         /// <summary>פותח/סוגר את תצוגת שולחן העבודה לפי ההגדרה הנוכחית.</summary>

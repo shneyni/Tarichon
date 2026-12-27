@@ -146,20 +146,42 @@ namespace HebrewTaskbarWidget.Services
             {
                 var condition = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button);
                 string today = DateTime.Now.ToString("d", AppTimeService.GregorianDisplayCulture);
+                AutomationElement? clock = null;
                 foreach (AutomationElement button in AutomationElement.FromHandle(trayWnd)!.FindAll(TreeScope.Descendants, condition))
                 {
                     string name = button.Current.Name;
-                    if (name.IndexOf(ClockSpaceReserver.Filler) >= 0 || name.Contains(today))
+                    bool hasFiller = name.IndexOf(ClockSpaceReserver.Filler) >= 0;
+                    bool hasDate = name.Contains(today);
+                    if (!hasFiller && !hasDate)
                     {
-                        UiaRect bounds = button.Current.BoundingRectangle;
-                        if (bounds.IsEmpty)
-                        {
-                            return null;
-                        }
-
-                        cachedClock = button;
-                        return ToRect(bounds);
+                        continue;
                     }
+
+                    // השם לבדו לא מספיק: גם סמל במגש או חלון פתוח יכולים להציג את התאריך.
+                    // השעון הוא SystemTray.OmniButton (או OmniButtonLeft/Right, לפי מקומו).
+                    if (button.Current.ClassName.StartsWith("SystemTray.OmniButton", StringComparison.Ordinal))
+                    {
+                        clock = button;
+                        break;
+                    }
+
+                    // אם Windows ישנה את שם המחלקה: רק כפתור שיש בו גם הריפוד וגם התאריך
+                    if (hasFiller && hasDate)
+                    {
+                        clock ??= button;
+                    }
+                }
+
+                if (clock is not null)
+                {
+                    UiaRect bounds = clock.Current.BoundingRectangle;
+                    if (bounds.IsEmpty)
+                    {
+                        return null;
+                    }
+
+                    cachedClock = clock;
+                    return ToRect(bounds);
                 }
             }
             catch

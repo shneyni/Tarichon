@@ -5,7 +5,7 @@
 #define MyAppName "תאריכון"
 #define MyAppNameEn "Tarichon"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.5"
+  #define MyAppVersion "2.0.6"
 #endif
 #define MyAppPublisher "ישראל אמיתי ו-א.מ."
 #define MyAppURL "https://github.com/shneyni/Tarichon"
@@ -90,9 +90,8 @@ Source: "{#SettingsFilesDir}\HebrewTaskbarWidgetSettings.exe"; DestDir: "{app}";
 
 [Icons]
 ; --- תפריט התחל: תמיד נוצרים (לא אופציונליים) ---
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
-Name: "{group}\{#MySettingsDisplayName}"; Filename: "{app}\{#MySettingsExeName}"; IconFilename: "{app}\{#MySettingsExeName}"
-Name: "{group}\הסרת התקנה"; Filename: "{uninstallexe}"
+; סמל אחד: הפעלה כשהתוכנה כבר רצה פותחת את ההגדרות, והסרה נעשית מהגדרות Windows
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
 
 ; --- שולחן העבודה: אופציונלי, לפי הסימון בעמוד "פעולות נוספות" ---
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon_main
@@ -108,6 +107,8 @@ Root: HKA; Subkey: "Software\{#MyAppNameEn}"; ValueType: string; ValueName: "Dis
 Filename: "{app}\{#MyAppExeName}"; Description: "הפעלת {#MyAppName} כעת"; Flags: nowait postinstall skipifsilent
 
 [InstallDelete]
+; התיקייה בתפריט התחל מגרסאות קודמות (שלושה קיצורים)
+Type: filesandordirs; Name: "{group}"
 ; קבצי הריצה של גרסת ה-WPF לא מתאימים לגרסה הזו. VoiceAnnouncements לא נמחקת.
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.json"

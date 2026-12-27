@@ -42,6 +42,7 @@ namespace HebrewTaskbarWidget.Interop.Uia
         private const int BoundingRectangleProperty = 30001;
         private const int NameProperty = 30005;
         private const int AutomationIdProperty = 30011;
+        private const int ClassNameProperty = 30012;
 
         private static IUIAutomation? _automation;
         private readonly IUIAutomationElement _element;
@@ -54,6 +55,8 @@ namespace HebrewTaskbarWidget.Interop.Uia
         public string Name => _element.GetCurrentPropertyValue(NameProperty) as string ?? string.Empty;
 
         public string AutomationId => _element.GetCurrentPropertyValue(AutomationIdProperty) as string ?? string.Empty;
+
+        public string ClassName => _element.GetCurrentPropertyValue(ClassNameProperty) as string ?? string.Empty;
 
         public UiaRect BoundingRectangle =>
             _element.GetCurrentPropertyValue(BoundingRectangleProperty) is double[] { Length: 4 } r

@@ -1125,7 +1125,7 @@
                             <Button x:Name="RestoreDefaultsButton" Content="שחזור" Style="{StaticResource ActionButtonStyle}" Margin="0" Click="RestoreDefaultsButton_Click" />
                         </controls:SettingsCard>
 
-                        <TextBlock Style="{StaticResource GroupHeader}" Text="אודות" />
+                        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="אודות" Margin="0,24,0,8" />
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="20,18">
                             <Grid>
