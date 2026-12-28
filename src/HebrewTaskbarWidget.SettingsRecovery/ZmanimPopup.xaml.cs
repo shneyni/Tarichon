@@ -63,6 +63,12 @@ namespace HebrewTaskbarWidget
         /// <summary>המרווח הנראה בין תחתית הלוח לראש הוידג'ט.</summary>
         private const double GapAboveWidget = 6.0;
 
+        // כמו בחלונות של Windows 11 (לוח השנה, ההגדרות המהירות): 12 יחידות משורת המשימות ומקצה המסך
+        private const double FlyoutMargin = 12.0;
+
+        // וידג'ט שקצהו קרוב כך לקצה המסך (למשל במקום השעון) - החלונית נצמדת לאותו צד
+        private const double EdgeSnapDistance = 32.0;
+
         /// <summary>מרווח מינימלי בין ראש הלוח לראש אזור העבודה של המסך.</summary>
         private const double TopScreenMargin = 8.0;
 
@@ -624,15 +630,47 @@ namespace HebrewTaskbarWidget
             double scale = GetWidgetScale();
             RectInt32 work = WindowHelper.GetWorkAreaAt(new PointInt32((int)(w.Left + w.Width / 2), (int)w.Top));
 
-            double height = ComputeWindowHeight(w.Top / scale, work.Y / scale);
-            double left = ComputeLeft(w.Left / scale, w.Width / scale, PopupWidth);
-            double top = ComputePopupTop(w.Top / scale, height);
+            double anchorTop = AnchorTop(w.Top, scale);
+            double height = ComputeWindowHeight(anchorTop, work.Y / scale);
+            double left = SnapToScreenEdges(ComputeLeft(w.Left / scale, w.Width / scale, PopupWidth),
+                w.Left / scale, w.Width / scale, PopupWidth, work.X / scale, (work.X + work.Width) / scale);
+            double top = ComputePopupTop(anchorTop, height);
 
             WindowHelper.MoveAndResizeClient(this, new RectInt32(
                 (int)Math.Round(left * scale),
                 (int)Math.Round(top * scale),
                 (int)Math.Ceiling(PopupWidth * scale),
                 (int)Math.Ceiling(height * scale)));
+        }
+
+        /// <summary>
+        /// ה"ראש" שמעליו נפתחת החלונית. כשהוידג'ט בתוך שורת משימות תחתונה מודדים מראש השורה,
+        /// כך שתחתית החלונית FlyoutMargin מעליה; אחרת מעל הוידג'ט עצמו.
+        /// </summary>
+        private static double AnchorTop(double widgetTopPx, double scale) =>
+            TaskbarClockLocator.TryGetTaskbarRect(out RECT taskbar)
+            && taskbar.Width > taskbar.Height
+            && widgetTopPx >= taskbar.Top - 1 && widgetTopPx < taskbar.Bottom
+                ? (taskbar.Top / scale) - FlyoutMargin + GapAboveWidget
+                : widgetTopPx / scale;
+
+        /// <summary>המשטח הנראה לא קרוב לקצה המסך יותר מ-FlyoutMargin, ונצמד אליו כשהוידג'ט בקצה.</summary>
+        internal static double SnapToScreenEdges(double left, double widgetLeft, double widgetWidth, double popupWidth,
+            double workLeft, double workRight)
+        {
+            double minLeft = workLeft + FlyoutMargin - ShadowInset;
+            double maxLeft = workRight - FlyoutMargin - popupWidth + ShadowInset;
+            if (widgetLeft - workLeft <= EdgeSnapDistance)
+            {
+                return minLeft;
+            }
+
+            if (workRight - (widgetLeft + widgetWidth) <= EdgeSnapDistance)
+            {
+                return maxLeft;
+            }
+
+            return Math.Max(minLeft, Math.Min(left, maxLeft));
         }
 
         /// <summary>קנה המידה של המסך שעליו הוידג'ט (החלון עצמו עוד לא בהכרח שם).</summary>

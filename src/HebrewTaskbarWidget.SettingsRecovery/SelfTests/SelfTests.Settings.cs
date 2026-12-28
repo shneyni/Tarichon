@@ -401,9 +401,10 @@ namespace HebrewTaskbarWidget.SelfTests
 
         private static Task ReplacingClockTurnsOnGregorianTime()
         {
-            SettingsService.Save(new AppSettings { ShowGregorianClock = false });
+            SettingsService.Save(new AppSettings { HideWindowsClock = false, ShowGregorianClock = false, ShowSecondsInTime = false });
             return WithSettingsWindowAsync(async window =>
             {
+                Check(window.WidgetPositionCard.Visibility == Visibility.Visible, "מיקום הוידג'ט מוסתר בלי החלפת שעון");
                 window.HideWindowsClockCheckBox.IsOn = true;
                 await WaitIdleAsync();
                 Check(window.ShowGregorianClockCheckBox.IsOn, "השעה הלועזית נשארה כבויה");

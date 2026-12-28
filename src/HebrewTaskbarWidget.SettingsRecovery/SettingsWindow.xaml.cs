@@ -890,6 +890,8 @@ namespace HebrewTaskbarWidget
                 _isLoading = false;
             }
 
+            UpdatePositionCards();
+
             RefreshHolidayPage();
         }
 
@@ -1594,9 +1596,20 @@ namespace HebrewTaskbarWidget
             }
         }
 
+        // כשהוידג'ט מחליף את השעון (Windows 11) הוא יושב במקומו, ולהגדרות המיקום אין משמעות
+        private void UpdatePositionCards()
+        {
+            bool onClock = HideWindowsClockCheckBox.IsOn && WindowsClockVisibilityService.GetMode() == WindowsClockMode.Native;
+            Visibility visibility = onClock ? Visibility.Collapsed : Visibility.Visible;
+            WidgetPositionCard.Visibility = visibility;
+            WidgetPositionLockCard.Visibility = visibility;
+            PopupAlignmentCard.Visibility = visibility;
+        }
+
         /// <summary>חל בשמירה, דרך הוידג'ט. כשמחליפים את השעון מדליקים גם שעה לועזית, כדי שלא יישארו בלי שעה.</summary>
         private async void HideWindowsClockCheckBox_CheckedChanged(object sender, RoutedEventArgs e)
         {
+            UpdatePositionCards();
             if (_isLoading)
             {
                 return;

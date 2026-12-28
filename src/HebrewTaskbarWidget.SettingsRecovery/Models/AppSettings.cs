@@ -282,7 +282,7 @@ namespace HebrewTaskbarWidget.Models
 
         // --- הסתרת תצוגת התאריך/שעה המקורית של Windows (best-effort, ראו
         // הערת מגבלות ב-WindowsClockVisibilityService) ---
-        public bool HideWindowsClock { get; set; } = false;
+        public bool HideWindowsClock { get; set; } = true;
         /// <summary>מצב "מלא" - מצמצם גם את הרווח הריק שההסתרה החיה בלבד משאירה, ע"י שילוב מדיניות Registry + הפעלה מחדש חד-פעמית של Explorer (ראו WindowsClockVisibilityService.ApplyFullEffectWithRestart).</summary>
         public bool HideWindowsClockReduceGap { get; set; } = false;
 
@@ -297,7 +297,7 @@ namespace HebrewTaskbarWidget.Models
         public DateTime? LastKnownExplorerStartTimeUtc { get; set; }
 
         // --- שעון ותאריך לועזי בתוך הוידג'ט, בלי תלות בהסתרת השעון של Windows ---
-        public bool ShowGregorianClock { get; set; } = false;
+        public bool ShowGregorianClock { get; set; } = true;
         /// <summary>לאיזה צד ממוקם השעון הלועזי ביחס לשורות העבריות (בתפיסה חזותית).</summary>
         public WidgetAttachSide GregorianClockSide { get; set; } = WidgetAttachSide.Left;
         /// <summary>האם להציג קו מפריד דק בין התאריך העברי לתאריך/שעון הלועזי. ברירת מחדל: כן.</summary>
@@ -385,7 +385,7 @@ namespace HebrewTaskbarWidget.Models
         /// <summary>false (ברירת מחדל) = פריסת 24 שעות; true = פריסת 12 שעות (AM/PM).</summary>
         public bool Use12HourFormat { get; set; } = false;
         /// <summary>האם להציג שניות בתצוגות השעה (וידג'ט/שולחן עבודה) - לא רלוונטי ללוח הזמנים ולהתראות, שם תמיד מוצגות דקות בלבד.</summary>
-        public bool ShowSecondsInTime { get; set; } = false;
+        public bool ShowSecondsInTime { get; set; } = true;
 
         /// <summary>מתי "היום" מבחינת התאריך העברי המוצג בפועל מתקדם ליום העברי הבא - ברירת מחדל: חצות הלילה (כמו התאריך הלועזי). ראו HebrewDayRolloverService.</summary>
         public HebrewDayChangeMode HebrewDayChangeMode { get; set; } = HebrewDayChangeMode.Midnight;

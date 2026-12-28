@@ -1478,12 +1478,50 @@ namespace HebrewTaskbarWidget
         /// פותח או סוגר את חלונית זמני היום. wasOpen נקבע ברגע הלחיצה: עד השחרור הלוח כבר עלול
         /// להתחיל להיסגר מאיבוד פוקוס, ולחיצה שנועדה לסגור הייתה פותחת אותו מחדש.
         /// </summary>
-        private void ToggleZmanimPopup(bool wasOpen)
+        // חלונות קופצים של Windows (הגדרות מהירות, לוח שנה, התחל, חיפוש): לחיצה על הוידג'ט לא לוקחת
+        // מהם את הפוקוס, ולכן הם נשארו פתוחים מעל לוח הזמנים
+        private static readonly HashSet<string> ShellFlyoutProcessNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "ShellHost", "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "Widgets",
+        };
+
+        /// <summary>סוגר ב-Escape חלון קופץ של Windows אם הוא בחזית. true אם נשלח.</summary>
+        private static bool TryCloseShellFlyout()
+        {
+            IntPtr foreground = NativeMethods.GetForegroundWindow();
+            if (foreground == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            NativeMethods.GetWindowThreadProcessId(foreground, out uint processId);
+            if (processId == 0 || GetProcessName(processId) is not { } name || !ShellFlyoutProcessNames.Contains(name))
+            {
+                return false;
+            }
+
+            NativeMethods.keybd_event(NativeMethods.VK_ESCAPE, 0, 0, UIntPtr.Zero);
+            NativeMethods.keybd_event(NativeMethods.VK_ESCAPE, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+            return true;
+        }
+
+        private void ToggleZmanimPopup(bool wasOpen, bool flyoutHandled = false)
         {
             if (wasOpen)
             {
                 _zmanimPopup?.CloseOnce();
                 UpdateHighlight();
+                return;
+            }
+
+            if (!flyoutHandled && TryCloseShellFlyout())
+            {
+                // פותחים רק אחרי שהחלון של Windows נסגר, כדי שה-Escape לא יסגור את הלוח שלנו
+                var openLater = DispatcherQueue.CreateTimer();
+                openLater.IsRepeating = false;
+                openLater.Interval = TimeSpan.FromMilliseconds(150);
+                openLater.Tick += (_, _) => ToggleZmanimPopup(IsZmanimPopupOpen, flyoutHandled: true);
+                openLater.Start();
                 return;
             }
 

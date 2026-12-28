@@ -339,7 +339,7 @@
                                                Description="למקרה שההפעלה מחדש לא קרתה אוטומטית ורוצים להחיל את הצמצום מיד">
                             <Button x:Name="LaunchExplorerNowButton" Content="הפעלה מחדש" Style="{StaticResource ActionButtonStyle}" Margin="0" Click="LaunchExplorerNowButton_Click" />
                         </controls:SettingsCard>
-                        <controls:SettingsCard Glyph="&#xE718;" Header="מיקום הוידג'ט בשורת המשימות" Keywords="צמוד חץ מרחק קצה פיקסלים">
+                        <controls:SettingsCard x:Name="WidgetPositionCard" x:FieldModifier="internal" Glyph="&#xE718;" Header="מיקום הוידג'ט בשורת המשימות" Keywords="צמוד חץ מרחק קצה פיקסלים">
                             <controls:SettingsCard.Details>
                                 <StackPanel>
                                     <RadioButton x:Name="PositionChevronRadio" x:FieldModifier="internal" GroupName="PositionMode" Content="צמוד לחץ ה-^ (הצג סמלים מוסתרים)" Checked="PositionMode_Changed" />
@@ -357,11 +357,11 @@
                                 </StackPanel>
                             </controls:SettingsCard.Details>
                         </controls:SettingsCard>
-                        <controls:SettingsCard Glyph="&#xE72E;" Header="נעילת מיקום" Keywords="גרירה Ctrl"
+                        <controls:SettingsCard x:Name="WidgetPositionLockCard" x:FieldModifier="internal" Glyph="&#xE72E;" Header="נעילת מיקום" Keywords="גרירה Ctrl"
                                                Description="אפשר להזיז את הוידג'ט בגרירה עם Ctrl לחוץ. הנעילה מונעת הזזה בטעות.">
                             <ToggleSwitch x:Name="LockWidgetPositionCheckBox" />
                         </controls:SettingsCard>
-                        <controls:SettingsCard Glyph="&#xE8A7;" MirrorGlyph="True" Header="מיקום לוח הזמנים" Description="היכן נפתח לוח זמני היום בלחיצה על הוידג'ט">
+                        <controls:SettingsCard x:Name="PopupAlignmentCard" x:FieldModifier="internal" Glyph="&#xE8A7;" MirrorGlyph="True" Header="מיקום לוח הזמנים" Description="היכן נפתח לוח זמני היום בלחיצה על הוידג'ט">
                             <ComboBox x:Name="ZmanimPopupAlignmentComboBox" MinWidth="240">
                                 <ComboBoxItem Content="אוטומטי" />
                                 <ComboBoxItem Content="ממורכז מעל הוידג'ט" />

@@ -5,7 +5,7 @@
 #define MyAppName "תאריכון"
 #define MyAppNameEn "Tarichon"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.6"
+  #define MyAppVersion "2.0.7"
 #endif
 #define MyAppPublisher "ישראל אמיתי ו-א.מ."
 #define MyAppURL "https://github.com/shneyni/Tarichon"
@@ -78,7 +78,6 @@ Name: "hebrew"; MessagesFile: "Languages\Hebrew.isl"
 Name: "launchatstartup"; Description: "{cm:LaunchAtStartupTaskDescription}"; GroupDescription: "אפשרויות הפעלה:"
 ; --- קיצורי דרך על שולחן העבודה - אופציונליים, לשני היישומים בנפרד ---
 Name: "desktopicon_main"; Description: "יצירת קיצור דרך ל{#MyAppName} על שולחן העבודה"; GroupDescription: "קיצורי דרך נוספים:"
-Name: "desktopicon_settings"; Description: "יצירת קיצור דרך ל{#MySettingsDisplayName} על שולחן העבודה"; GroupDescription: "קיצורי דרך נוספים:"
 
 [Files]
 ; --- כל קבצי הפרסום (publish) של התוכנה הראשית, כולל תיקיית ההתראות הקוליות ---
@@ -95,7 +94,6 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFile
 
 ; --- שולחן העבודה: אופציונלי, לפי הסימון בעמוד "פעולות נוספות" ---
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon_main
-Name: "{autodesktop}\{#MySettingsDisplayName}"; Filename: "{app}\{#MySettingsExeName}"; IconFilename: "{app}\{#MySettingsExeName}"; Tasks: desktopicon_settings
 
 [Registry]
 ; HKA: HKLM בהתקנה לכל המשתמשים, HKCU למשתמש הנוכחי בלבד.
@@ -109,6 +107,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "הפעלת {#MyAppName} כעת"
 [InstallDelete]
 ; התיקייה בתפריט התחל מגרסאות קודמות (שלושה קיצורים)
 Type: filesandordirs; Name: "{group}"
+Type: files; Name: "{autodesktop}\{#MySettingsDisplayName}.lnk"
 ; קבצי הריצה של גרסת ה-WPF לא מתאימים לגרסה הזו. VoiceAnnouncements לא נמחקת.
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.json"
