@@ -55,6 +55,13 @@
                 <BrushTransition Duration="0:0:0.083" />
             </Border.BackgroundTransition>
         </Border>
+        <!-- חלק השעון הלועזי, כשהוידג'ט מחולק לשני כפתורים -->
+        <Border x:Name="ClockHighlightLayer" CornerRadius="4" BorderThickness="1"
+                Background="Transparent" BorderBrush="Transparent" IsHitTestVisible="False">
+            <Border.BackgroundTransition>
+                <BrushTransition Duration="0:0:0.083" />
+            </Border.BackgroundTransition>
+        </Border>
         <StackPanel x:Name="RootLayoutPanel"
                     Orientation="Horizontal"
                     HorizontalAlignment="Center"

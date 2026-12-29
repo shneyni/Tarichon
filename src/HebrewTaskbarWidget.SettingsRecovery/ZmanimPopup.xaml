@@ -8,6 +8,26 @@
     <!-- צבעים וסגנונות: Themes/SettingsTheme.xaml (ממוזג ב-App.xaml). מבנה כמו לוח השנה של Windows 11. -->
     <Grid x:Name="Root" x:FieldModifier="internal" FlowDirection="RightToLeft" Language="he-IL" UseLayoutRounding="True">
         <Grid.Resources>
+            <ResourceDictionary>
+            <!-- שכבות מעל האקריל, כמו בלוח השנה של Windows 11: הכותרת והתחתית על הרקע עצמו,
+                 והלוח והזמנים בשכבה בהירה מעט -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="PopupContentBrush" Color="#80FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="PopupContentBrush" Color="#0DFFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="PopupBandBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="PopupContentBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
 
             <!-- שורת זמן רגילה -->
             <DataTemplate x:Key="ZmanRowTemplate" x:DataType="local:ZmanDisplayItem">
@@ -39,6 +59,10 @@
                                Typography.NumeralAlignment="Tabular" Margin="12,0,12,0" Foreground="{ThemeResource AccentForegroundBrush}" />
                 </Grid>
             </DataTemplate>
+
+            <Style x:Key="PopupBubbleStyle" TargetType="Border" BasedOn="{StaticResource FlyoutSurfaceStyle}">
+                <Setter Property="Background" Value="{ThemeResource PopupSurfaceBrush}" />
+            </Style>
 
             <local:ZmanRowTemplateSelector x:Key="ZmanRowSelector"
                                            Normal="{StaticResource ZmanRowTemplate}"
@@ -73,18 +97,19 @@
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="Padding" Value="9,2" />
             </Style>
+            </ResourceDictionary>
         </Grid.Resources>
 
         <!-- זז באנימציית הפתיחה והסגירה; הצל והמשטח יחד -->
         <Grid x:Name="SlideHost" x:FieldModifier="internal">
             <!-- צל של Composition מתחת למשטח (ThemeShadow עם Receivers קורס בחלון הזה) -->
             <Canvas x:Name="ShadowHost" IsHitTestVisible="False" />
+            <Canvas x:Name="BottomShadowHost" IsHitTestVisible="False" />
 
             <!-- החלון בגובה קבוע והמשטח צמוד לתחתיתו, כך ששינוי תוכן לא מזיז את החלון (ריצוד).
                  השוליים שומרים מקום לצל; מעל המשטח החלון לא תופס לחיצות (UpdateClickRegion). -->
-            <Border x:Name="Surface" x:FieldModifier="internal" Style="{StaticResource FlyoutSurfaceStyle}" Margin="12"
-                    VerticalAlignment="Bottom">
-                <Grid Width="338">
+            <Border x:Name="Surface" x:FieldModifier="internal" Margin="12" VerticalAlignment="Bottom">
+                <Grid Width="340">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition x:Name="UpperSectionRow" Height="*" />
@@ -92,9 +117,26 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
+                    <!-- שתי "בועות" נפרדות, כמו ההתראות ולוח השנה ב-Windows 11 (ApplySectionOrder).
+                         רקע Acrylic משלהן; כשאפקטי השקיפות כבויים ב-Windows הוא אטום מעצמו -->
+                    <Border x:Name="TopBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
+                        <SystemBackdropElement CornerRadius="7">
+                            <SystemBackdropElement.SystemBackdrop>
+                                <DesktopAcrylicBackdrop />
+                            </SystemBackdropElement.SystemBackdrop>
+                        </SystemBackdropElement>
+                    </Border>
+                    <Border x:Name="BottomBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
+                        <SystemBackdropElement CornerRadius="7">
+                            <SystemBackdropElement.SystemBackdrop>
+                                <DesktopAcrylicBackdrop />
+                            </SystemBackdropElement.SystemBackdrop>
+                        </SystemBackdropElement>
+                    </Border>
+
                     <!-- קוביית התאריך: התאריך הנבחר, שורת המידע ומועד, וכפתור שמרחיב/מכווץ.
                          כשלוח השנה למעלה היא יושבת מתחתיו, צמוד לזמנים, ולכן לא זזה כשהוא נפתח -->
-                    <Border x:Name="HeaderHost" x:FieldModifier="internal" Grid.Row="0" Background="{ThemeResource FooterBackgroundBrush}"
+                    <Border x:Name="HeaderHost" x:FieldModifier="internal" Grid.Row="0" Background="{ThemeResource PopupBandBrush}"
                             CornerRadius="7,7,0,0" BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="16,8,12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -126,8 +168,8 @@
 
                     <!-- זמני היום הנבחר; נגללים כשאין מספיק גובה. הסדר מול לוח השנה: ApplySectionOrder -->
                     <Grid x:Name="ZmanimHost" x:FieldModifier="internal" Grid.Row="1">
-                        <Grid x:Name="ZmanimSection" x:FieldModifier="internal"
-                              BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,0,0,1" Padding="12,10,12,12">
+                        <Grid x:Name="ZmanimSection" x:FieldModifier="internal" Background="{ThemeResource PopupContentBrush}"
+                              Margin="1,0" Padding="12,10,12,12">
                             <ListView x:Name="ZmanimList" x:FieldModifier="internal" SelectionMode="None" IsItemClickEnabled="False"
                                       ItemTemplateSelector="{StaticResource ZmanRowSelector}"
                                       ItemContainerStyle="{StaticResource ZmanRowContainerStyle}"
@@ -138,14 +180,16 @@
 
                     <!-- לוח השנה; בחירת יום מעדכנת את הכותרת ואת הזמנים. כשהוא למעלה, כפתור החץ פותח וסוגר אותו (ApplySectionOrder) -->
                     <Grid x:Name="CalendarHost" x:FieldModifier="internal" Grid.Row="2">
-                        <Grid x:Name="CalendarSection" x:FieldModifier="internal" BorderBrush="{ThemeResource FlyoutBorderBrush}">
-                            <controls:HebrewCalendarPicker x:Name="HebrewDatePicker" x:FieldModifier="internal" Margin="10,6,10,10"
-                                                           DateSelected="HebrewDatePicker_DateSelected" />
+                        <Grid x:Name="CalendarSection" x:FieldModifier="internal">
+                            <Border x:Name="CalendarLayer" Background="{ThemeResource PopupContentBrush}" Margin="1">
+                                <controls:HebrewCalendarPicker x:Name="HebrewDatePicker" x:FieldModifier="internal" Margin="10,6,10,10"
+                                                               DateSelected="HebrewDatePicker_DateSelected" />
+                            </Border>
                         </Grid>
                     </Grid>
 
                     <!-- תחתית: תצוגת הלוח, ובקצה הגדרות -->
-                    <Border Grid.Row="3" Background="{ThemeResource FooterBackgroundBrush}" CornerRadius="0,0,7,7"
+                    <Border Grid.Row="3" Margin="1,0,1,1" Background="{ThemeResource PopupBandBrush}" CornerRadius="0,0,7,7"
                             BorderBrush="{ThemeResource FlyoutBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>

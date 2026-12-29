@@ -63,6 +63,9 @@ namespace HebrewTaskbarWidget
         /// <summary>המרווח הנראה בין תחתית הלוח לראש הוידג'ט.</summary>
         private const double GapAboveWidget = 6.0;
 
+        // הרווח בין שתי הבועות, כמו בין ההתראות ללוח השנה של Windows 11
+        private const double BubbleGap = 12.0;
+
         // כמו בחלונות של Windows 11 (לוח השנה, ההגדרות המהירות): 12 יחידות משורת המשימות ומקצה המסך
         private const double FlyoutMargin = 12.0;
 
@@ -144,7 +147,8 @@ namespace HebrewTaskbarWidget
 
             WindowHelper.SetAppIcon(this);
             WindowHelper.ResizeClientDip(this, PopupWidth, DefaultHeight);
-            AppMessageBoxWindow.AttachShadow(ShadowHost, Surface, blurRadius: 12, offsetY: 2);
+            AppMessageBoxWindow.AttachShadow(ShadowHost, TopBubble, blurRadius: 12, offsetY: 2, movesWith: Surface);
+            AppMessageBoxWindow.AttachShadow(BottomShadowHost, BottomBubble, blurRadius: 12, offsetY: 2, movesWith: Surface);
 
             AppTheme.Attach(this);
             ApplyCalendarMode(SettingsService.Current.ZmanimPopupCalendarMode);
@@ -417,8 +421,18 @@ namespace HebrewTaskbarWidget
             Grid.SetRow(CalendarHost, calendarOnTop ? 0 : 2);
             UpperSectionRow.Height = calendarOnTop ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
             LowerSectionRow.Height = calendarOnTop ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
-            ZmanimSection.BorderThickness = calendarOnTop ? new Thickness(0) : new Thickness(0, 0, 0, 1);
-            CalendarSection.BorderThickness = calendarOnTop ? new Thickness(0, 0, 0, 1) : new Thickness(0);
+
+            // הבועה העליונה: לוח השנה כשהוא למעלה, אחרת הכותרת והזמנים. התחתונה: כל השאר
+            Grid.SetRowSpan(TopBubble, calendarOnTop ? 1 : 2);
+            Grid.SetRow(BottomBubble, calendarOnTop ? 1 : 2);
+            Grid.SetRowSpan(BottomBubble, calendarOnTop ? 3 : 2);
+
+            // הרווח בין הבועות שייך ללוח השנה, כך שהוא נפתח ונסגר איתו
+            CalendarSection.Padding = calendarOnTop ? new Thickness(0, 0, 0, BubbleGap) : new Thickness(0, BubbleGap, 0, 0);
+            TopBubble.Margin = new Thickness(0, 0, 0, calendarOnTop ? BubbleGap : 0);
+            BottomBubble.Margin = new Thickness(0, calendarOnTop ? 0 : BubbleGap, 0, 0);
+            CalendarLayer.CornerRadius = calendarOnTop ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
+            ZmanimSection.CornerRadius = calendarOnTop ? new CornerRadius(0) : new CornerRadius(0, 0, 7, 7);
             ApplyExpanded(expanded);
         }
 
@@ -503,7 +517,7 @@ namespace HebrewTaskbarWidget
             _expandStoryboard = null;
             ResetSectionLayout();
             section.Visibility = Visibility.Visible;
-            UpdateHeaderCorners();
+            UpdateBubbles();
             Root.UpdateLayout();
             SnapZmanimListHeight();
             Root.UpdateLayout();
@@ -547,19 +561,18 @@ namespace HebrewTaskbarWidget
             Storyboard? storyboard = _expandStoryboard;
             _expandStoryboard = null;
             CollapsibleSection.Visibility = _expanded == true ? Visibility.Visible : Visibility.Collapsed;
-            UpdateHeaderCorners();
+            UpdateBubbles();
             ResetSectionLayout();
             storyboard?.Stop();
             SnapZmanimListHeight();
             UpdateClickRegion();
         }
 
-        /// <summary>כשלוח השנה פתוח מעליה הקוביה באמצע החלונית, בלי פינות מעוגלות.</summary>
-        private void UpdateHeaderCorners()
-        {
-            bool underCalendar = _calendarOnTop == true && CalendarSection.Visibility == Visibility.Visible;
-            HeaderHost.CornerRadius = underCalendar ? new CornerRadius(0) : new CornerRadius(7, 7, 0, 0);
-        }
+        /// <summary>כשלוח השנה העליון סגור אין בועה עליונה.</summary>
+        private void UpdateBubbles() =>
+            TopBubble.Visibility = _calendarOnTop == true && CalendarSection.Visibility != Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
 
         private void ResetSectionLayout()
         {

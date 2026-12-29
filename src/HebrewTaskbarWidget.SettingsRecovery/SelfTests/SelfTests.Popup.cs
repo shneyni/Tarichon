@@ -118,7 +118,6 @@ namespace HebrewTaskbarWidget.SelfTests
             CheckEqual(Visibility.Collapsed, popup.TodayButton.Visibility, "\"היום\" מוצג ביום הנוכחי");
             Check(DayButtons(popup.HebrewDatePicker).Count(b => b.Tag as string == "Selected" || Cell(b).Date == AppTimeService.Today()) >= 1, "היום לא מסומן בלוח");
 
-            CheckColorClose(PaletteColor(dark, "FlyoutBackgroundBrush"), ColorOf(popup.Surface.Background)!.Value, "רקע הלוח");
             Snapshot snapshot = await SnapshotFlatAsync(popup.Surface, $"zmanim-popup-{ThemeName(dark)}");
             double toBlack = Contrast(DominantColor(snapshot, new Rect(0, 0, snapshot.Width, snapshot.Height)), Microsoft.UI.Colors.Black);
             Check(dark ? toBlack < 3 : toBlack > 12, $"צבע הלוח בצילום לא של הערכה ({toBlack:0.0})");
@@ -256,6 +255,8 @@ namespace HebrewTaskbarWidget.SelfTests
             CheckEqual(Visibility.Visible, popup.ZmanimSection.Visibility, "זמני היום נעלמו כשלוח השנה נפתח");
             Check(BoundsIn(popup.HebrewDatePicker, popup.Root).Bottom <= BoundsIn(popup.HeaderHost, popup.Root).Top + 1, "לוח השנה לא מעל קוביית התאריך");
             Check(BoundsIn(popup.HeaderHost, popup.Root).Bottom <= BoundsIn(popup.ZmanimHost, popup.Root).Top + 1, "קוביית התאריך לא מעל הזמנים");
+            CheckEqual(Visibility.Visible, popup.TopBubble.Visibility, "אין בועה ללוח השנה");
+            Check(BoundsIn(popup.TopBubble, popup.Root).Bottom + 8 <= BoundsIn(popup.BottomBubble, popup.Root).Top, "אין רווח בין הבועות");
 
             Click(popup.ExpandButton);
             Check(await WaitUntilAsync(() => popup.CalendarSection.Visibility == Visibility.Collapsed), "החץ לא סגר את לוח השנה");

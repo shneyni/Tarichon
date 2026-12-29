@@ -171,7 +171,8 @@ namespace HebrewTaskbarWidget
 
         /// <summary>צל רך מתחת למשטח, כמו דיאלוג של Windows 11 (בחלון שקוף אין צל של המערכת).
         /// ThemeShadow לא מתאים: Translation מונע צילום של העץ ב-RenderTargetBitmap.</summary>
-        internal static void AttachShadow(Canvas host, FrameworkElement surface, float blurRadius = 32, float offsetY = 8)
+        internal static void AttachShadow(Canvas host, FrameworkElement surface, float blurRadius = 32, float offsetY = 8,
+            FrameworkElement? movesWith = null)
         {
             Compositor compositor = ElementCompositionPreview.GetElementVisual(host).Compositor;
             DropShadow shadow = compositor.CreateDropShadow();
@@ -187,14 +188,21 @@ namespace HebrewTaskbarWidget
             sprite.Shadow = shadow;
             ElementCompositionPreview.SetElementChildVisual(host, sprite);
 
-            surface.SizeChanged += (_, _) =>
+            void Place()
             {
                 Windows.Foundation.Point p = surface.TransformToVisual(host).TransformPoint(default);
                 sprite.Offset = new Vector3((float)p.X + inset, (float)p.Y + inset, 0);
                 sprite.Size = new Vector2(
                     Math.Max(0, (float)surface.ActualWidth - 2 * inset),
                     Math.Max(0, (float)surface.ActualHeight - 2 * inset));
-            };
+            }
+
+            surface.SizeChanged += (_, _) => Place();
+            // משטח שזז בלי לשנות גודל (למשל בועה מתחת לאחרת)
+            if (movesWith is not null)
+            {
+                movesWith.SizeChanged += (_, _) => Place();
+            }
         }
 
         private static string IconGlyphFor(MessageBoxImage icon)

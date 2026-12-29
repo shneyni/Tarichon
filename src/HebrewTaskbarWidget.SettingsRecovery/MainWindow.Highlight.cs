@@ -3,6 +3,8 @@ using HebrewTaskbarWidget.Interop;
 using HebrewTaskbarWidget.Services;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Color = Windows.UI.Color;
@@ -15,12 +17,32 @@ namespace HebrewTaskbarWidget
         private bool _pointerOver;
         private bool _pointerDown;
 
+        // הלחיצה/הריחוף על חלק השעון הלועזי, כשהוידג'ט מחולק לשניים
+        private bool _pointerOnClockPart;
+        private bool _pressedOnClockPart;
+
         private void HookHighlight()
         {
-            WidgetBackground.PointerEntered += (_, _) => SetPointerState(over: true, down: false);
+            WidgetBackground.PointerEntered += (_, e) =>
+            {
+                _pointerOnClockPart = IsOnClockPart(e);
+                SetPointerState(over: true, down: false);
+            };
+            WidgetBackground.PointerMoved += (_, e) =>
+            {
+                bool onClock = IsOnClockPart(e);
+                if (onClock != _pointerOnClockPart)
+                {
+                    _pointerOnClockPart = onClock;
+                    UpdateHighlight();
+                }
+            };
             WidgetBackground.PointerExited += (_, _) => SetPointerState(over: false, down: false);
             WidgetBackground.PointerPressed += (_, e) =>
+            {
+                _pointerOnClockPart = IsOnClockPart(e);
                 SetPointerState(over: true, down: e.GetCurrentPoint(WidgetBackground).Properties.IsLeftButtonPressed);
+            };
             WidgetBackground.PointerReleased += (_, _) => SetPointerState(_pointerOver, down: false);
             WidgetBackground.PointerCanceled += (_, _) => SetPointerState(over: false, down: false);
             WidgetBackground.PointerCaptureLost += (_, _) => SetPointerState(_pointerOver, down: false);
@@ -33,24 +55,109 @@ namespace HebrewTaskbarWidget
             UpdateHighlight();
         }
 
+        /// <summary>
+        /// כשמוצגים גם התאריך העברי וגם השעון הלועזי, הוידג'ט הוא שני כפתורים. מחזיר את תחום החלק
+        /// הלועזי (בקואורדינטות של שכבת ההדגשה), או null כשאין חלוקה.
+        /// </summary>
+        private (double Start, double End)? ClockPart()
+        {
+            if (HighlightLayer.Parent is not FrameworkElement host || host.ActualWidth <= 0
+                || GregorianClockPanel.Visibility != Visibility.Visible || WidgetLinesPanel.Visibility != Visibility.Visible
+                || WidgetLinesPanel.ActualWidth <= 0)
+            {
+                return null;
+            }
+
+            Rect Bounds(FrameworkElement element) =>
+                element.TransformToVisual(host).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+
+            Rect clock = Bounds(GregorianClockPanel);
+            bool atStart = clock.X + (clock.Width / 2) < host.ActualWidth / 2;
+            double edge = atStart ? clock.X + clock.Width : clock.X;
+            if (ClockSeparator.Visibility == Visibility.Visible)
+            {
+                Rect separator = Bounds(ClockSeparator);
+                edge = separator.X + (separator.Width / 2);
+            }
+
+            return atStart ? (0, edge) : (edge, host.ActualWidth);
+        }
+
+        private bool IsOnClockPart(PointerRoutedEventArgs e) =>
+            HighlightLayer.Parent is UIElement host && ClockPart() is { } part
+            && e.GetCurrentPoint(host).Position.X is var x && x >= part.Start && x <= part.End;
+
+        /// <summary>פותח את ההתראות ולוח השנה של Windows, כמו לחיצה על השעון המקורי.</summary>
+        private static void OpenWindowsCalendar()
+        {
+            // Windows 11: Win+N. ב-Windows 10: Win+Alt+D
+            bool windows11 = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+            const byte LeftWindows = 0x5B, Alt = 0x12;
+            byte key = windows11 ? (byte)'N' : (byte)'D';
+
+            NativeMethods.keybd_event(LeftWindows, 0, 0, UIntPtr.Zero);
+            if (!windows11)
+            {
+                NativeMethods.keybd_event(Alt, 0, 0, UIntPtr.Zero);
+            }
+
+            NativeMethods.keybd_event(key, 0, 0, UIntPtr.Zero);
+            NativeMethods.keybd_event(key, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+            if (!windows11)
+            {
+                NativeMethods.keybd_event(Alt, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+            }
+
+            NativeMethods.keybd_event(LeftWindows, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+        }
+
         private void UpdateHighlight()
+        {
+            (double Start, double End)? part = ClockPart();
+            bool onClock = part is not null && _pointerOnClockPart;
+            bool pointing = _pointerOver || _pointerDown;
+
+            if (pointing || IsZmanimPopupOpen)
+            {
+                AlignHighlightToTaskbarButtons();
+            }
+
+            // כל חלק מוגבל לתחום שלו, עם רווח קטן ביניהם כמו בין כפתורי המגש
+            double width = (HighlightLayer.Parent as FrameworkElement)?.ActualWidth ?? 0;
+            Thickness aligned = HighlightLayer.Margin;
+            double mainLeft = part is { Start: 0 } start ? start.End + 1 : 0;
+            double mainRight = part is { Start: > 0 } end ? width - end.Start + 1 : 0;
+            HighlightLayer.Margin = new Thickness(mainLeft, aligned.Top, mainRight, aligned.Bottom);
+            if (part is { } clock)
+            {
+                ClockHighlightLayer.Margin = new Thickness(clock.Start == 0 ? 0 : clock.Start + 1, aligned.Top,
+                    clock.Start == 0 ? width - clock.End + 1 : 0, aligned.Bottom);
+            }
+
+            Paint(HighlightLayer, IsZmanimPopupOpen || (pointing && !onClock), _pointerDown && !onClock);
+            Paint(ClockHighlightLayer, pointing && onClock, _pointerDown && onClock);
+
+            RootLayoutPanel.Opacity = _pointerDown && part is null ? 0.8 : 1;
+            GregorianClockPanel.Opacity = _pointerDown && onClock ? 0.8 : 1;
+            WidgetLinesPanel.Opacity = _pointerDown && part is not null && !onClock ? 0.8 : 1;
+        }
+
+        private static void Paint(Border layer, bool active, bool pressed)
         {
             Color fill = Colors.Transparent;
             Brush stroke = new SolidColorBrush(Colors.Transparent);
-            if (_pointerOver || _pointerDown || IsZmanimPopupOpen)
+            if (active)
             {
                 // הגוונים נמדדו מכפתורי המגש של Windows 11: לבן שקוף, חזק יותר בשורת משימות בהירה,
                 // וחלש יותר בזמן לחיצה
                 bool light = TaskbarThemeService.IsTaskbarLightTheme();
-                byte alpha = light ? (_pointerDown ? (byte)0x4D : (byte)0x80) : (_pointerDown ? (byte)0x0A : (byte)0x0F);
+                byte alpha = light ? (pressed ? (byte)0x4D : (byte)0x80) : (pressed ? (byte)0x0A : (byte)0x0F);
                 fill = ColorHelper.FromArgb(alpha, 255, 255, 255);
-                stroke = HighlightStroke(light, _pointerDown);
-                AlignHighlightToTaskbarButtons();
+                stroke = HighlightStroke(light, pressed);
             }
 
-            HighlightLayer.Background = new SolidColorBrush(fill);
-            HighlightLayer.BorderBrush = stroke;
-            RootLayoutPanel.Opacity = _pointerDown ? 0.8 : 1;
+            layer.Background = new SolidColorBrush(fill);
+            layer.BorderBrush = stroke;
         }
 
         /// <summary>

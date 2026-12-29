@@ -309,7 +309,7 @@ namespace HebrewTaskbarWidget
             {
                 double scale = GetTaskbarDpiScale();
                 double clockWidth = TaskbarClockLocator.TryLocateClockButton(out RECT clock) ? clock.Width / scale : 0;
-                ClockSpaceReserver.Reserve(AppWindow.Size.Width / scale, clockWidth);
+                ClockSpaceReserver.Reserve(WindowHelper.MeasureContent(this).Width, clockWidth);
                 UpdatePosition();
             }
             else
@@ -548,6 +548,13 @@ namespace HebrewTaskbarWidget
                 return;
             }
 
+            // במקום השעון החלון בגודל כפתור השעון של Windows, ו-UpdatePosition קובע אותו
+            if (ClockSpaceReserver.IsActive && TaskbarClockLocator.TryLocateClockButton(out _))
+            {
+                UpdatePosition();
+                return;
+            }
+
             Size desired = WindowHelper.MeasureContent(this);
             if (desired.Width <= 0 || desired.Height <= 0)
             {
@@ -606,6 +613,7 @@ namespace HebrewTaskbarWidget
             {
                 _leftButtonDownPending = true;
                 _popupOpenAtPress = IsZmanimPopupOpen;
+                _pressedOnClockPart = IsOnClockPart(e);
             }
         }
 
@@ -650,7 +658,14 @@ namespace HebrewTaskbarWidget
             if (_leftButtonDownPending)
             {
                 _leftButtonDownPending = false;
-                ToggleZmanimPopup(_popupOpenAtPress);
+                if (_pressedOnClockPart)
+                {
+                    OpenWindowsCalendar();
+                }
+                else
+                {
+                    ToggleZmanimPopup(_popupOpenAtPress);
+                }
             }
         }
 
@@ -1261,11 +1276,21 @@ namespace HebrewTaskbarWidget
             double newLeft;
             double newTop;
 
-            if (ClockSpaceReserver.IsActive && TaskbarClockLocator.TryLocateClockButton(out RECT nativeClock))
+            if (ClockSpaceReserver.IsActive && TaskbarClockLocator.TryLocateClockButton(out RECT nativeClock)
+                && TaskbarClockLocator.TryGetTaskbarRect(out RECT bar))
             {
-                // ממורכז מעל השעון המורחב של Windows, בלי קשר למצב המיקום
+                // כל כפתור השעון של Windows, בגובה כפתורי המגש; אם התוכן רחב ממנו (עוד לא הורחב) - ברוחב התוכן
+                int inset = (int)Math.Round(4 * dpiScale);
+                widgetWidth = Math.Max(nativeClock.Width, Math.Ceiling(WindowHelper.MeasureContent(this).Width * dpiScale));
+                widgetHeight = bar.Height - (2 * inset);
                 newLeft = nativeClock.Left + (nativeClock.Width - widgetWidth) / 2.0;
-                newTop = nativeClock.Top + (nativeClock.Height - widgetHeight) / 2.0;
+                newTop = bar.Top + inset;
+
+                var target = new SizeInt32((int)widgetWidth, (int)widgetHeight);
+                if (AppWindow.Size.Width != target.Width || AppWindow.Size.Height != target.Height)
+                {
+                    AppWindow.Resize(target);
+                }
             }
             else if (settings.PositionMode == WidgetPositionMode.FreeDrag && settings.FreeDragLeft.HasValue && settings.FreeDragTop.HasValue)
             {
