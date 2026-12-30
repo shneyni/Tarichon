@@ -8,26 +8,6 @@
     <!-- צבעים וסגנונות: Themes/SettingsTheme.xaml (ממוזג ב-App.xaml). מבנה כמו לוח השנה של Windows 11. -->
     <Grid x:Name="Root" x:FieldModifier="internal" FlowDirection="RightToLeft" Language="he-IL" UseLayoutRounding="True">
         <Grid.Resources>
-            <ResourceDictionary>
-            <!-- שכבות מעל האקריל, כמו בלוח השנה של Windows 11: הכותרת והתחתית על הרקע עצמו,
-                 והלוח והזמנים בשכבה בהירה מעט -->
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="PopupContentBrush" Color="#80FFFFFF" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="PopupContentBrush" Color="#0DFFFFFF" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="PopupSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="PopupBandBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="PopupContentBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
 
             <!-- שורת זמן רגילה -->
             <DataTemplate x:Key="ZmanRowTemplate" x:DataType="local:ZmanDisplayItem">
@@ -97,7 +77,6 @@
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="Padding" Value="9,2" />
             </Style>
-            </ResourceDictionary>
         </Grid.Resources>
 
         <!-- זז באנימציית הפתיחה והסגירה; הצל והמשטח יחד -->
@@ -122,14 +101,14 @@
                     <Border x:Name="TopBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
                         <SystemBackdropElement CornerRadius="7">
                             <SystemBackdropElement.SystemBackdrop>
-                                <DesktopAcrylicBackdrop />
+                                <controls:ActiveAcrylicBackdrop />
                             </SystemBackdropElement.SystemBackdrop>
                         </SystemBackdropElement>
                     </Border>
                     <Border x:Name="BottomBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
                         <SystemBackdropElement CornerRadius="7">
                             <SystemBackdropElement.SystemBackdrop>
-                                <DesktopAcrylicBackdrop />
+                                <controls:ActiveAcrylicBackdrop />
                             </SystemBackdropElement.SystemBackdrop>
                         </SystemBackdropElement>
                     </Border>

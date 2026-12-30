@@ -39,6 +39,12 @@
             <Color x:Key="SystemAccentColorDark1">#1A5FB4</Color>
             <Color x:Key="SystemAccentColorDark2">#154C90</Color>
             <Color x:Key="SystemAccentColorDark3">#10396C</Color>
+
+            <!-- חלונית הזמנים, שכבות מעל האקריל כמו בלוח השנה של Windows 11: הכותרת והתחתית
+                 על הרקע עצמו, והלוח והזמנים בשכבה בהירה מעט -->
+            <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="PopupContentBrush" Color="#80FFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1B1C1F" />
@@ -73,6 +79,12 @@
             <Color x:Key="SystemAccentColorLight1">#6FA3E6</Color>
             <Color x:Key="SystemAccentColorLight2">#9ECBFF</Color>
             <Color x:Key="SystemAccentColorLight3">#C5E0FF</Color>
+
+            <!-- חלונית הזמנים, שכבות מעל האקריל כמו בלוח השנה של Windows 11: הכותרת והתחתית
+                 על הרקע עצמו, והלוח והזמנים בשכבה בהירה מעט -->
+            <SolidColorBrush x:Key="PopupSurfaceBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="PopupBandBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="PopupContentBrush" Color="#0DFFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -103,6 +115,12 @@
             <SolidColorBrush x:Key="FlyoutBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="FlyoutBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DangerForegroundBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+
+            <!-- חלונית הזמנים, שכבות מעל האקריל כמו בלוח השנה של Windows 11: הכותרת והתחתית
+                 על הרקע עצמו, והלוח והזמנים בשכבה בהירה מעט -->
+            <SolidColorBrush x:Key="PopupSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PopupBandBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PopupContentBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
