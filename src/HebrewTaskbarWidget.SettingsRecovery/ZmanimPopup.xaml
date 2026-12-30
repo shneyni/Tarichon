@@ -101,14 +101,14 @@
                     <Border x:Name="TopBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
                         <SystemBackdropElement CornerRadius="7">
                             <SystemBackdropElement.SystemBackdrop>
-                                <controls:ActiveAcrylicBackdrop />
+                                <DesktopAcrylicBackdrop />
                             </SystemBackdropElement.SystemBackdrop>
                         </SystemBackdropElement>
                     </Border>
                     <Border x:Name="BottomBubble" x:FieldModifier="internal" Style="{StaticResource PopupBubbleStyle}">
                         <SystemBackdropElement CornerRadius="7">
                             <SystemBackdropElement.SystemBackdrop>
-                                <controls:ActiveAcrylicBackdrop />
+                                <DesktopAcrylicBackdrop />
                             </SystemBackdropElement.SystemBackdrop>
                         </SystemBackdropElement>
                     </Border>

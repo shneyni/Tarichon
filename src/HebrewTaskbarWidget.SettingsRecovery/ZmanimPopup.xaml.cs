@@ -200,6 +200,10 @@ namespace HebrewTaskbarWidget
             }
 
             Activate();
+
+            // Activate לא מביא את החלון לחזית, ובלי זה ה-Acrylic נשאר אטום (ו-Escape לא מגיע) עד לחיצה עליו.
+            // מותר לנו: החלונית נפתחת אחרי לחיצה על הוידג'ט שלנו
+            NativeMethods.SetForegroundWindow(WindowHelper.GetHwnd(this));
         }
 
         /// <summary>פתוח ולא בדרך להיסגר.</summary>

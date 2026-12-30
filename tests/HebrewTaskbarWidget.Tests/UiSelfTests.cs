@@ -29,7 +29,8 @@ public class UiSelfTests
         string[] failures = lines.Where(l => l.StartsWith("FAIL", StringComparison.Ordinal)).ToArray();
 
         Assert.True(failures.Length == 0, "בדיקות ממשק שנכשלו:\n" + string.Join("\n", failures));
-        Assert.Contains(lines, l => l.StartsWith("DONE", StringComparison.Ordinal));
+        Assert.True(lines.LastOrDefault()?.StartsWith("DONE", StringComparison.Ordinal) == true,
+            $"בדיקות הממשק נקטעו (קוד יציאה 0x{exitCode:X8}). הבדיקה האחרונה שהסתיימה: {lines.LastOrDefault()}");
         Assert.True(lines.Count(l => l.StartsWith("PASS", StringComparison.Ordinal)) > 20, "רצו פחות בדיקות ממשק מהצפוי");
         Assert.Equal(0, exitCode);
     }
